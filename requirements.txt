@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+reportlab
+qrcode
+pillow
+pydantic
+psycopg2-binary
