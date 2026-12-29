@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>XJP MULTISERVICIOS E.I.R.L. - Sistema Integral</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; background: #e9ecef; color: #111; }
+    header {
+      background: #1b4332; color: #fff; padding: 10px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid #52b788;
+    }
+    header h1 { margin: 0; font-size: 16px; }
+    header small { color: #b7e4c7; font-size: 12px; }
+    .btn {
+      padding: 7px 12px; border: 1px solid #2d6a4f; border-radius: 5px;
+      background: linear-gradient(#f8fff9, #d8f3dc); color: #1b4332;
+      font-weight: bold; cursor: pointer; font-size: 12px;
+    }
+    .btn:hover { background: #b7e4c7; }
+    .btn-primary { background: #2d6a4f; color: #fff; }
+    .btn-warn { background: #ffb703; border-color: #fb8500; color: #000; }
+    .btn-danger { background: #d62828; border-color: #9b2226; color: #fff; }
+    .container { padding: 14px; max-width: 1380px; margin: auto; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 10px; }
+    .menu-card { background: #fff; border: 1px solid #bbb; border-radius: 6px; padding: 14px; }
+    .menu-card h3 { margin: 0 0 12px; font-size: 14px; text-align: center; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
+    .menu-btn {
+      width: 100%; padding: 11px; margin-bottom: 9px; border: 2px solid #2b9348;
+      border-radius: 6px; background: linear-gradient(#ffffff, #d9ed92);
+      font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    .menu-btn:hover { background: #b5e48c; }
+
+    .croquis-layout { display: grid; grid-template-columns: 1fr 410px; gap: 14px; }
+    .bus-panel { background: #dcdcdc; border: 2px solid #999; border-radius: 8px; padding: 12px; }
+    .piso-titulo { background: #343a40; color: #fff; padding: 5px 10px; font-size: 12px; font-weight: bold; border-radius: 4px; margin-bottom: 8px; }
+    .asientos-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-bottom: 14px; }
+    .asiento {
+      border: 1px solid #666; border-radius: 6px; padding: 5px 2px; text-align: center;
+      cursor: pointer; font-size: 11px; min-height: 54px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .asiento.LIBRE { background: #fff; }
+    .asiento.LIBRE:hover { background: #d8f3dc; }
+    .asiento.VENDIDO { background: #f4a261; font-weight: bold; }
+    .asiento.RESERVADO { background: #90e0ef; font-weight: bold; }
+    .asiento .num { font-size: 13px; font-weight: bold; }
+    .asiento .tag { font-size: 8px; background: rgba(0,0,0,0.12); border-radius: 3px; padding: 1px; overflow: hidden; white-space: nowrap; }
+
+    .side-panel { background: #fff; border: 1px solid #aaa; border-radius: 8px; padding: 12px; }
+    .ruta-banner { background: #5a189a; color: #fff; text-align: center; font-weight: bold; padding: 8px; border-radius: 4px; margin-bottom: 6px; }
+    .bus-banner { background: #f8f9fa; border: 1px solid #ccc; text-align: center; padding: 6px; font-weight: bold; margin-bottom: 8px; font-size: 12px; }
+    .contadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; text-align: center; margin-bottom: 10px; }
+    .cont-box { border: 1px solid #ccc; padding: 6px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    th, td { border: 1px solid #ccc; padding: 5px; text-align: left; }
+    th { background: #e9ecef; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); justify-content: center; align-items: center; z-index: 100; }
+    .modal { background: #fff; padding: 16px; border-radius: 8px; width: 440px; max-width: 95%; max-height: 92vh; overflow-y: auto; }
+    .modal h3 { margin-top: 0; border-bottom: 1px solid #ddd; padding-bottom: 8px; font-size: 15px; }
+    .form-group { margin-bottom: 8px; }
+    .form-group label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 2px; }
+    .form-group input, .form-group select { width: 100%; padding: 6px; border: 1px solid #aaa; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- PANTALLA DE INICIO DE SESIÓN (LOGIN) -->
+<div id="pantalla-login" style="position:fixed; inset:0; background:linear-gradient(135deg, #1b4332, #081c15); display:flex; justify-content:center; align-items:center; z-index:9999;">
+  <div style="background:#fff; padding:26px; border-radius:10px; width:380px; max-width:92%; box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+    <h2 style="margin:0 0 4px; color:#1b4332; text-align:center; font-size:17px;">XJP MULTISERVICIOS E.I.R.L.</h2>
+    <p style="margin:0 0 16px; text-align:center; font-size:12px; color:#555;">RUC: 20601959535 — Control de Acceso</p>
+    <div class="form-group">
+      <label>DNI O USUARIO</label>
+      <input type="text" id="login-user" placeholder="Ej. 45310286" />
+    </div>
+    <div class="form-group">
+      <label>CONTRASEÑA / CLAVE</label>
+      <input type="password" id="login-pass" placeholder="••••" onkeyup="if(event.key==='Enter') ejecutarLogin()" />
+    </div>
+    <div id="login-error" style="color:#d62828; font-size:12px; font-weight:bold; margin-bottom:10px; display:none;"></div>
+    <button class="btn btn-primary" style="width:100%; padding:10px; font-size:14px;" onclick="ejecutarLogin()">INGRESAR AL SISTEMA</button>
+  </div>
+</div>
+
+<header>
+  <div>
+    <h1>XJP MULTISERVICIOS EL MUNDO EN SUS MANOS E.I.R.L.</h1>
+    <small>RUC: 20601959535 | OFICINA: <select id="select-oficina-activa" style="padding:2px 6px; border-radius:4px; font-weight:bold;"></select> | USUARIO: <select id="select-usuario-activo" style="padding:2px 6px; border-radius:4px; font-weight:bold;"></select></small>
+  </div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <select id="select-salida" onchange="cambiarSalida()" style="padding:6px; border-radius:4px; font-weight:bold;"></select>
+    <button class="btn" onclick="mostrarVista('menu')">MENÚ</button>
+    <button class="btn btn-primary" onclick="mostrarVista('venta')">VENTA PASAJES</button>
+    <button class="btn btn-warn" onclick="abrirModal('modal-encomienda')">+ ENCOMIENDA</button>
+    <button class="btn" onclick="mostrarVista('encomiendas')">VER ENCOMIENDAS</button>
+    <button class="btn btn-danger" onclick="cerrarSesion()">SALIR</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="vista-menu">
+    <div class="menu-grid">
+      <div class="menu-card">
+        <h3>Operaciones</h3>
+        <button class="menu-btn" onclick="mostrarVista('venta')">VENTA DE PASAJES (CROQUIS)</button>
+        <button class="menu-btn" onclick="abrirModal('modal-encomienda')">ENCOMIENDAS</button>
+        <button class="menu-btn" onclick="abrirModalTripulacion()">IMPRIMIR MANIFIESTO MTC (PDF)</button>
+        <button class="menu-btn" onclick="abrirModal('modal-cierre')">CERRAR CUADRO / LIQUIDACIÓN</button>
+      </div>
+      <div class="menu-card">
+        <h3>Programación de Viajes</h3>
+        <button class="menu-btn" onclick="abrirModal('modal-salida')">+ NUEVA SALIDA / PROGRAMAR BUS</button>
+	<button class="menu-btn" onclick="mostrarVista('salidas')">SALIDAS POR FECHA / TARIFAS</button>
+        <button class="menu-btn" onclick="mostrarVista('buses')">FLOTA - BUS (UNIDADES / TUC / SOAT)</button>
+        <button class="menu-btn" onclick="mostrarVista('venta')">VER PASAJEROS Y ENCOMIENDAS</button>
+      </div>
+      <div class="menu-card">
+        <h3>Configuración Básica</h3>
+        <button class="menu-btn" onclick="mostrarVista('empresa')">DATOS BÁSICOS (EMPRESA / RUC)</button>
+	<button class="menu-btn" onclick="mostrarVista('personal')">PERSONAL - CONDUCTOR</button>
+        <button class="menu-btn" onclick="mostrarVista('oficinas')">OFICINA - EQUIPO</button>
+        <p id="resumen-empresa-menu" style="font-size:12px; line-height:1.5; margin-top:8px;">
+          <b>Empresa Activa:</b> XJP MULTISERVICIOS EL MUNDO EN SUS MANOS E.I.R.L.<br>
+          <b>RUC:</b> 20601959535
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="vista-venta" style="display:none;">
+    <div class="croquis-layout">
+      <div class="bus-panel">
+        <div class="piso-titulo">PISO 2 (ASIENTOS 1 AL 48)</div>
+        <div id="grid-piso2" class="asientos-grid"></div>
+        <div class="piso-titulo">PISO 1 (ASIENTOS 49 AL 60)</div>
+        <div id="grid-piso1" class="asientos-grid"></div>
+      </div>
+
+      <div class="side-panel">
+        <div style="background:#f1f3f5; border:1px solid #bbb; border-radius:5px; padding:7px; margin-bottom:8px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-bottom:5px;">
+            <div>
+              <label style="font-size:10px; font-weight:bold; display:block;">FECHA VIAJE:</label>
+              <input type="date" id="venta-filtro-fecha" onchange="filtrarSalidasEnVenta()" style="width:100%; padding:4px; font-size:11px; border:1px solid #888; border-radius:4px;" />
+            </div>
+            <div>
+              <label style="font-size:10px; font-weight:bold; display:block;">CIUDAD ORIGEN:</label>
+              <select id="venta-filtro-origen" onchange="filtrarSalidasEnVenta()" style="width:100%; padding:4px; font-size:11px; border:1px solid #888; border-radius:4px;">
+                <option value="">-- TODAS --</option>
+                <option value="LIMA">LIMA</option>
+                <option value="HUANUCO">HUANUCO</option>
+                <option value="PUCALLPA">PUCALLPA</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <select id="venta-lista-salidas" onchange="seleccionarSalidaDesdeVenta()" style="flex:1; padding:5px; font-size:11px; font-weight:bold; border:1px solid #2d6a4f; border-radius:4px;"></select>
+            <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="mostrarVista('salidas')">Salidas</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:5px; margin-bottom:8px;">
+          <button class="btn" onclick="cargarCroquis()">ACTUALIZAR</button>
+          <button class="btn btn-primary" onclick="abrirModalTripulacion()">MANIFIESTO</button>
+          <button class="btn btn-warn" onclick="abrirModal('modal-cierre')">CERRAR CUADRO</button>
+        </div>
+        <div id="ruta-info" class="ruta-banner">CARGANDO...</div>
+        <div id="bus-info" class="bus-banner">BUS...</div>
+        <div class="contadores">
+          <div class="cont-box" style="background:#d8f3dc;">Libres: <span id="cnt-libres">0</span></div>
+          <div class="cont-box" style="background:#f4a261;">Vendidos: <span id="cnt-vendidos">0</span></div>
+          <div class="cont-box" style="background:#90e0ef;">Reserv: <span id="cnt-reservados">0</span></div>
+        </div>
+        <div style="max-height:330px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>Asiento</th><th>Pasajero</th><th>Pago</th><th>S/</th><th>PDF / X</th></tr>
+            </thead>
+            <tbody id="tabla-pasajeros"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  <!-- VISTA DATOS BÁSICOS -->
+  <div id="vista-empresa" style="display:none; background:#fff; border:1px solid #999; border-radius:6px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2d6a4f; padding-bottom:10px; margin-bottom:14px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="mostrarVista('venta')">VENTA DE PASAJES</button>
+        <button class="btn btn-warn">DATOS BÁSICOS</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label style="font-size:12px; font-weight:bold;">VENCE CERTIFICADO:</label>
+        <input type="date" id="emp-vence" style="padding:5px; border:1px solid #888; border-radius:4px;" />
+        <button class="btn btn-primary" style="padding:8px 20px;" onclick="guardarDatosEmpresa()">GUARDAR</button>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+      <div class="form-group">
+        <label>RUC (Selecciona guardada o escribe uno nuevo)</label>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="emp-ruc" maxlength="11" />
+          <select id="emp-lista" onchange="seleccionarEmpresaGuardada()" style="max-width:180px;"></select>
+        </div>
+      </div>
+      <div class="form-group"><label>WHATSAPP / CELULAR</label><input type="text" id="emp-whatsapp" /></div>
+    </div>
+
+    <div class="form-group"><label>RAZÓN SOCIAL</label><input type="text" id="emp-razon" /></div>
+    <div class="form-group"><label>NOMBRE COMERCIAL</label><input type="text" id="emp-comercial" /></div>
+    <div class="form-group"><label>DIRECCIÓN FISCAL</label><input type="text" id="emp-direccion" /></div>
+
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px;">
+      <div class="form-group"><label>DEPARTAMENTO</label><input type="text" id="emp-dep" /></div>
+      <div class="form-group"><label>PROVINCIA</label><input type="text" id="emp-prov" /></div>
+      <div class="form-group"><label>DISTRITO</label><input type="text" id="emp-dist" /></div>
+      <div class="form-group"><label>CÓDIGO UBIGEO</label><input type="text" id="emp-ubigeo" maxlength="6" /></div>
+    </div>
+
+    <div class="form-group"><label>CORREO ELECTRÓNICO</label><input type="email" id="emp-correo" /></div>
+    <div class="form-group"><label>OBSERVACIONES</label><input type="text" id="emp-obs" /></div>
+  </div>
+  <!-- VISTA PERSONAL Y CONDUCTOR -->
+  <div id="vista-personal" style="display:none; background:#fff; border:1px solid #999; border-radius:6px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2d6a4f; padding-bottom:10px; margin-bottom:12px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="mostrarVista('venta')">VENTA DE PASAJES</button>
+        <button class="btn" onclick="mostrarVista('empresa')">DATOS BÁSICOS</button>
+        <button class="btn btn-warn">PERSONAL - CONDUCTOR</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="per-buscar" placeholder="Buscar por nombre o documento..." onkeyup="cargarPersonal()" style="padding:6px 10px; border:1px solid #888; border-radius:4px; width:240px;" />
+        <button class="btn btn-primary" onclick="abrirModalPersonal()">NUEVO</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="background:#0077b6; color:#fff; width:170px;">NRO DOCUMENTO</th>
+          <th style="background:#0077b6; color:#fff;">APELLIDOS Y NOMBRES</th>
+          <th style="background:#0077b6; color:#fff; width:160px;">CARGO</th>
+          <th style="background:#0077b6; color:#fff; width:120px; text-align:center;">ACCIÓN</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-personal"></tbody>
+    </table>
+  </div>
+
+<!-- MODAL PERSONAL / CONDUCTOR -->
+<div id="modal-personal" class="modal-bg">
+  <div class="modal">
+    <h3 id="titulo-modal-personal">Registrar Personal / Conductor</h3>
+    <input type="hidden" id="p-id" />
+    <div class="form-group">
+      <label>NRO DOCUMENTO (DNI o N° Licencia de Conducir)</label>
+      <input type="text" id="p-doc" placeholder="Ej. M46892692 o 45310286" />
+    </div>
+    <div class="form-group">
+      <label>APELLIDOS Y NOMBRES</label>
+      <input type="text" id="p-nombre" placeholder="Ej. ATENCIA ÑAUPARI JHONATAN JESUS" />
+    </div>
+    <div class="form-group">
+      <label>CARGO</label>
+      <select id="p-cargo">
+        <option value="CONDUCTOR">CONDUCTOR</option>
+        <option value="VENTAS">VENTAS</option>
+        <option value="ADMINISTRADOR">ADMINISTRADOR</option>
+        <option value="AYUDANTE">AYUDANTE</option>
+      </select>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 120px; gap:8px;">
+      <div class="form-group">
+        <label>CLAVE DE USUARIO (Ventas / Admin)</label>
+        <input type="text" id="p-clave" value="1234" />
+      </div>
+      <div class="form-group">
+        <label>COLOR EN CROQUIS</label>
+        <input type="color" id="p-color" value="#9d4edd" style="height:34px; padding:2px;" />
+      </div>
+    </div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarPersonal()">Guardar</button>
+    </div>
+  </div>
+</div>
+  <!-- VISTA OFICINA - EQUIPO -->
+  <div id="vista-oficinas" style="display:none; background:#fff; border:1px solid #999; border-radius:6px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2d6a4f; padding-bottom:10px; margin-bottom:12px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="mostrarVista('venta')">VENTA DE PASAJES</button>
+        <button class="btn" onclick="mostrarVista('empresa')">DATOS BÁSICOS</button>
+        <button class="btn" onclick="mostrarVista('personal')">PERSONAL - CONDUCTOR</button>
+        <button class="btn btn-warn">OFICINA - EQUIPO</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="of-buscar" placeholder="Buscar por ciudad u oficina..." onkeyup="cargarOficinas()" style="padding:6px 10px; border:1px solid #888; border-radius:4px; width:220px;" />
+        <button class="btn btn-primary" onclick="abrirModalOficina()">+ NUEVA OFICINA</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="background:#0077b6; color:#fff;">CIUDAD</th>
+          <th style="background:#0077b6; color:#fff;">NOMBRE OFICINA (COLOR)</th>
+          <th style="background:#0077b6; color:#fff;">DIRECCIÓN</th>
+          <th style="background:#0077b6; color:#fff;">TIPO</th>
+          <th style="background:#0077b6; color:#fff;">SERIE PASAJE</th>
+          <th style="background:#0077b6; color:#fff;">SERIE ENCOM.</th>
+          <th style="background:#0077b6; color:#fff; text-align:center;">ACCIÓN</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-oficinas"></tbody>
+    </table>
+  </div>
+
+<!-- MODAL OFICINA -->
+<div id="modal-oficina" class="modal-bg">
+  <div class="modal">
+    <h3 id="titulo-modal-oficina">Configurar Oficina / Agencia</h3>
+    <input type="hidden" id="of-id" />
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div class="form-group"><label>CIUDAD</label><input type="text" id="of-ciudad" placeholder="Ej. HUANUCO" /></div>
+      <div class="form-group"><label>COLOR EN CROQUIS</label><input type="color" id="of-color" value="#9d4edd" style="height:34px; padding:2px;" /></div>
+    </div>
+    <div class="form-group"><label>NOMBRE OFICINA</label><input type="text" id="of-nombre" placeholder="Ej. OF. CAYHUAYNA" /></div>
+    <div class="form-group"><label>DIRECCIÓN</label><input type="text" id="of-direccion" /></div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div class="form-group"><label>TELÉFONOS</label><input type="text" id="of-tel" /></div>
+      <div class="form-group">
+        <label>TIPO LOCAL</label>
+        <select id="of-tipo"><option value="TERMINAL">TERMINAL</option><option value="COMISIONISTA">COMISIONISTA</option></select>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div class="form-group"><label>SERIE PASAJE</label><input type="text" id="of-serie-p" value="H001" maxlength="4" /></div>
+      <div class="form-group"><label>SERIE ENCOMIENDA</label><input type="text" id="of-serie-e" value="H002" maxlength="4" /></div>
+    </div>
+    <div id="bloque-equipo-oficina" style="display:none; border-top:1px solid #ccc; margin-top:10px; padding-top:10px;">
+      <label style="font-size:12px; font-weight:bold; color:#1b4332;">VENDEDORES / ADMINISTRATIVOS ASIGNADOS A ESTA OFICINA:</label>
+      <div style="display:grid; grid-template-columns: 1fr 90px 70px; gap:5px; margin:6px 0;">
+        <select id="eq-personal"></select>
+        <input type="text" id="eq-caja" value="VENTAS 1" placeholder="Caja/Equipo" />
+        <button class="btn btn-primary" type="button" onclick="asignarPersonalAOficina()">+ Asignar</button>
+      </div>
+      <table>
+        <thead><tr><th>Personal</th><th>Cargo</th><th>Equipo</th><th>Quitar</th></tr></thead>
+        <tbody id="tabla-equipos-oficina"></tbody>
+      </table>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarOficina()">Guardar Oficina</button>
+    </div>
+  </div>
+</div>
+  <!-- VISTA LISTA DE SALIDAS POR FECHA Y ORIGEN -->
+  <div id="vista-salidas" style="display:none; background:#fff; border:1px solid #999; border-radius:6px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2d6a4f; padding-bottom:10px; margin-bottom:12px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="mostrarVista('venta')">VENTA DE PASAJES</button>
+        <button class="btn" onclick="mostrarVista('empresa')">DATOS BÁSICOS</button>
+        <button class="btn" onclick="mostrarVista('personal')">PERSONAL - CONDUCTOR</button>
+        <button class="btn" onclick="mostrarVista('oficinas')">OFICINA - EQUIPO</button>
+        <button class="btn btn-warn">SALIDAS</button>
+      </div>
+      <button class="btn btn-primary" onclick="abrirEditorSalida(null)">+ CREAR SALIDA</button>
+    </div>
+
+    <div style="display:flex; gap:12px; align-items:center; background:#f8f9fa; padding:10px; border:1px solid #ccc; border-radius:5px; margin-bottom:12px;">
+      <label style="font-size:12px; font-weight:bold;">FECHA VIAJE:</label>
+      <input type="date" id="sal-filtro-fecha" onchange="buscarSalidasFiltradas()" style="padding:5px; border:1px solid #888; border-radius:4px;" />
+      <label style="font-size:12px; font-weight:bold;">CIUDAD DE ORIGEN:</label>
+      <select id="sal-filtro-origen" onchange="buscarSalidasFiltradas()" style="padding:5px; border:1px solid #888; border-radius:4px;">
+        <option value="">-- TODAS LAS CIUDADES --</option>
+        <option value="LIMA">LIMA</option>
+        <option value="HUANUCO">HUANUCO</option>
+        <option value="PUCALLPA">PUCALLPA</option>
+      </select>
+      <button class="btn" onclick="document.getElementById('sal-filtro-fecha').value=''; buscarSalidasFiltradas();">Ver Todas</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="background:#0077b6; color:#fff; width:45px;">N°</th>
+          <th style="background:#0077b6; color:#fff;">FECHA</th>
+          <th style="background:#0077b6; color:#fff;">ORIGEN -> DESTINO</th>
+          <th style="background:#0077b6; color:#fff;">FLOTA / PLACA</th>
+          <th style="background:#0077b6; color:#fff;">HORA SALIDA</th>
+          <th style="background:#0077b6; color:#fff;">HORA OTRAS OFICINAS</th>
+          <th style="background:#0077b6; color:#fff; text-align:center;">ACCIÓN</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-salidas-dia"></tbody>
+    </table>
+  </div>
+
+  <!-- VISTA EDITOR COMPLETO DE SALIDA DE VIAJE -->
+  <div id="vista-editar-salida" style="display:none; background:#fff; border:1px solid #999; border-radius:6px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2d6a4f; padding-bottom:10px; margin-bottom:12px;">
+      <h3 style="margin:0;">SALIDA DE VIAJE — CONFIGURACIÓN DE TARIFAS Y HORAS</h3>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="mostrarVista('salidas')">CANCELAR</button>
+        <button class="btn btn-primary" style="padding:8px 20px;" onclick="guardarSalidaCompleta()">GUARDAR SALIDA</button>
+      </div>
+    </div>
+
+    <input type="hidden" id="ed-sal-id" />
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px;">
+      <div class="form-group"><label>CIUDAD DE ORIGEN</label><input type="text" id="ed-sal-origen" value="LIMA" /></div>
+      <div class="form-group"><label>RUTA / DESTINO GENERAL</label><input type="text" id="ed-sal-destino" value="HUANUCO - PUCALLPA" /></div>
+      <div class="form-group"><label>COMO SE IMPRIME (BOLETO)</label><input type="text" id="ed-sal-imprime" value="HUANUCO - PUCALLPA" /></div>
+      <div class="form-group"><label>FECHA DE VIAJE (Clic para calendario)</label><input type="date" id="ed-sal-fecha" onclick="this.showPicker && this.showPicker()" /></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px;">
+      <div class="form-group"><label>BUS FLOTA (PLACA)</label><select id="ed-sal-bus"></select></div>
+      <div class="form-group"><label>HORA SALIDA PRINCIPAL</label><input type="text" id="ed-sal-hora" value="08:30 PM" /></div>
+      <div class="form-group"><label>CONDUCTOR (MANIFIESTO)</label><select id="ed-sal-cond" onchange="actualizarLicenciaEditor()"></select></div>
+      <div class="form-group"><label>N° LICENCIA</label><input type="text" id="ed-sal-lic" readonly style="background:#eee;" /></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:16px; margin-top:10px;">
+      <div>
+        <h4 style="margin:0 0 6px; background:#343a40; color:#fff; padding:6px; border-radius:4px; font-size:12px;">HORAS DE SALIDAS POR OFICINA</h4>
+        <table>
+          <thead><tr><th>CIUDAD - OFICINA</th><th style="width:120px;">HORA (HH:MM AM/PM)</th></tr></thead>
+          <tbody id="tabla-horas-oficinas"></tbody>
+        </table>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#343a40; color:#fff; padding:5px 8px; border-radius:4px; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:bold;">SUB RUTA Y TARIFAS POR PISO</span>
+          <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="agregarFilaTarifa('', 90, 60)">+ Sub Ruta</button>
+        </div>
+        <table>
+          <thead><tr><th>SUB RUTA / DESTINO</th><th style="width:85px;">1er Piso (S/)</th><th style="width:85px;">2do Piso (S/)</th><th style="width:35px;"></th></tr></thead>
+          <tbody id="tabla-tarifas-subruta"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- VISTA FLOTA - BUS -->
+  <div id="vista-buses" style="display:none; background:#fff; border:1px solid #999; border-radius:6px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2d6a4f; padding-bottom:10px; margin-bottom:12px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="mostrarVista('venta')">VENTA DE PASAJES</button>
+        <button class="btn" onclick="mostrarVista('empresa')">DATOS BÁSICOS</button>
+        <button class="btn" onclick="mostrarVista('personal')">PERSONAL - CONDUCTOR</button>
+        <button class="btn" onclick="mostrarVista('oficinas')">OFICINA - EQUIPO</button>
+        <button class="btn btn-warn">FLOTA - BUS</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="bus-buscar" placeholder="Buscar por placa o flota..." onkeyup="cargarBuses()" style="padding:6px 10px; border:1px solid #888; border-radius:4px; width:220px;" />
+        <button class="btn btn-primary" onclick="abrirModalBusCompleto()">+ NUEVO BUS</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="background:#0077b6; color:#fff;">FLOTA / NOMBRE</th>
+          <th style="background:#0077b6; color:#fff;">PLACA</th>
+          <th style="background:#0077b6; color:#fff;">MARCA / CARROCERÍA</th>
+          <th style="background:#0077b6; color:#fff;">PISOS / ASIENTOS</th>
+          <th style="background:#0077b6; color:#fff;">TUC (MTC)</th>
+          <th style="background:#0077b6; color:#fff;">PÓLIZA SOAT</th>
+          <th style="background:#0077b6; color:#fff;">VENCE SOAT</th>
+          <th style="background:#0077b6; color:#fff; text-align:center;">ACCIÓN</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-buses"></tbody>
+    </table>
+  </div>
+
+<!-- MODAL DISEÑADOR VISUAL DE BUS Y CROQUIS -->
+<div id="modal-bus-completo" class="modal-bg">
+  <div class="modal" style="width:860px; max-width:98%;">
+    <h3 id="titulo-modal-bus">Diseñador de Bus y Croquis de Asientos</h3>
+    <input type="hidden" id="bc-id" />
+
+    <div style="background:#f1f3f5; padding:8px; border:1px solid #bbb; border-radius:6px; margin-bottom:10px;">
+      <div style="font-size:11px; font-weight:bold; margin-bottom:4px; color:#1b4332;">
+        PISO 2 (5 filas x 12 columnas) — Escribe el N° de asiento o letra: <b>E</b>=Escalera, <b>C</b>=Cafetera, <b>T</b>=TV, <b>BAÑO</b>=Baño, <b>.15</b>=Bloqueado
+      </div>
+      <div id="grid-editor-piso2" style="display:grid; grid-template-columns: repeat(12, 1fr); gap:3px; margin-bottom:8px;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-bottom:6px; background:#fff; padding:4px 8px; border-radius:4px;">
+        <span><b>P</b>=Piloto | <b>T</b>=TV | <b>E</b>=Escalera | <b>C</b>=Cafetera | <b>BAÑO</b>=Baño</span>
+        <div>
+          <button type="button" class="btn" style="padding:2px 8px; font-size:11px;" onclick="cargarPlantillaBus60()">Plantilla 2 Pisos (60 As.)</button>
+          <button type="button" class="btn btn-primary" style="padding:2px 8px; font-size:11px;" onclick="cargarPlantilla1Piso60()">Plantilla 1 Piso (60 As.)</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px; font-weight:bold; margin-bottom:4px; color:#1b4332;">
+        PISO 1 (5 filas x 8 columnas)
+      </div>
+      <div id="grid-editor-piso1" style="display:grid; grid-template-columns: repeat(8, 1fr); gap:3px; max-width:560px;"></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 110px 1fr 1fr 80px; gap:6px;">
+      <div class="form-group"><label>ESTADO</label><select id="bc-estado"><option value="ACTIVO">ACTIVO</option><option value="INACTIVO">INACTIVO</option></select></div>
+      <div class="form-group"><label>FLOTA</label><input type="text" id="bc-flota" placeholder="Ej. XJP VIP" /></div>
+      <div class="form-group"><label>PLACA</label><input type="text" id="bc-placa" maxlength="7" placeholder="Ej. C7P967" /></div>
+      <div class="form-group"><label>PISOS</label><select id="bc-pisos" onchange="cambiarModoPisosBus()"><option value="2">2</option><option value="1">1</option></select></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
+      <div class="form-group"><label>MARCA</label><input type="text" id="bc-marca" value="MERCEDES BENZ" /></div>
+      <div class="form-group"><label>CARROCERÍA</label><input type="text" id="bc-carroceria" value="MARCOPOLO" /></div>
+      <div class="form-group"><label>N° CERTIFICADO (TUC)</label><input type="text" id="bc-tuc" /></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 2fr 90px 100px; gap:6px;">
+      <div class="form-group"><label>PROPIETARIO</label><input type="text" id="bc-prop" value="XJP MULTISERVICIOS" /></div>
+      <div class="form-group"><label>PASAJE %</label><input type="number" id="bc-pasaje-pct" value="0" step="0.5" /></div>
+      <div class="form-group"><label>ENCOMIENDA %</label><input type="number" id="bc-encom-pct" value="0" step="0.5" /></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:6px;">
+      <div class="form-group"><label>PÓLIZA</label><input type="text" id="bc-poliza" /></div>
+      <div class="form-group"><label>VENCE PÓLIZA</label><input type="date" id="bc-vence-poliza" /></div>
+      <div class="form-group"><label>VENCE SOAT</label><input type="date" id="bc-vence" /></div>
+      <div class="form-group"><label>VENCE REVISIÓN</label><input type="date" id="bc-vence-rev" /></div>
+    </div>
+
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+      <button class="btn" onclick="cerrarModales()">CERRAR</button>
+      <button class="btn btn-primary" onclick="guardarBusCompleto()">GUARDAR BUS Y CROQUIS</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL ELEGIR CONDUCTORES Y AYUDANTE PARA MANIFIESTO -->
+<div id="modal-tripulacion" class="modal-bg">
+  <div class="modal" style="width:480px;">
+    <h3>Tripulación del Viaje — Manifiesto y Liquidación</h3>
+    <div class="form-group">
+      <label>1ER CONDUCTOR / N° LICENCIA (PILOTO)</label>
+      <select id="man-cond1"></select>
+    </div>
+    <div class="form-group">
+      <label>2DO CONDUCTOR / N° LICENCIA (COPILOTO)</label>
+      <select id="man-cond2"></select>
+    </div>
+    <div class="form-group">
+      <label>3ER CONDUCTOR / N° LICENCIA</label>
+      <select id="man-cond3"></select>
+    </div>
+    <div class="form-group">
+      <label>AYUDANTE / TERRAMOZA</label>
+      <select id="man-ayudante"></select>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div class="form-group"><label>COMISIÓN % (Liquidación)</label><input type="number" id="man-comision" value="0" step="0.5" /></div>
+      <div class="form-group"><label>DESCUENTO S/ (Embarque)</label><input type="number" id="man-descuento" value="0" step="0.5" /></div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+      <button class="btn" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-warn" onclick="guardarYVerLiquidacion()">Imprimir Liquidación</button>
+      <button class="btn btn-primary" onclick="guardarYVerManifiesto()">Imprimir Manifiesto</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL FICHA DE CONTROL DE BOLETO VENDIDO -->
+<div id="modal-detalle-asiento" class="modal-bg">
+  <div class="modal" style="width:740px; max-width:96%; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span id="det-titulo" style="font-weight:bold; color:#1b4332; font-size:14px;">ASIENTO VENDIDO</span>
+      <button class="btn btn-danger" style="padding:8px 18px; font-weight:bold;" onclick="cerrarModales()">CERRAR</button>
+    </div>
+
+    <input type="hidden" id="det-id-comp" />
+    <input type="hidden" id="det-asiento-num" />
+    <input type="hidden" id="det-piso-num" />
+
+    <!-- VISTA PRINCIPAL DE DATOS DEL PASAJERO -->
+    <div id="det-vista-info" style="text-align:center; padding:12px 8px; border-top:1px solid #ccc; border-bottom:1px solid #ccc; margin-bottom:12px;">
+      <div id="det-linea-pax" style="font-size:15px; font-weight:bold; margin-bottom:4px;"></div>
+      <div id="det-linea-cel" style="font-size:13px; color:#333; margin-bottom:4px;"></div>
+      <div id="det-linea-cpe" style="font-size:14px; font-weight:bold; color:#000; margin-bottom:4px;"></div>
+      <div id="det-linea-dest" style="font-size:14px; font-weight:bold; color:#1b4332;"></div>
+    </div>
+
+    <!-- SUB-PANEL PARA MODIFICAR PASAJERO -->
+    <div id="det-sub-modificar" style="display:none; background:#f8f9fa; padding:10px; border:1px solid #bbb; border-radius:6px; margin-bottom:12px;">
+      <div style="display:grid; grid-template-columns: 140px 1fr 90px 120px; gap:8px;">
+        <div class="form-group"><label>DNI / RUC</label><input type="text" id="det-dni" maxlength="11" /></div>
+        <div class="form-group"><label>Apellidos y Nombres</label><input type="text" id="det-nombre" /></div>
+        <div class="form-group"><label>Edad</label><input type="number" id="det-edad" /></div>
+        <div class="form-group"><label>Celular</label><input type="text" id="det-celular" /></div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 140px 110px auto; gap:8px; align-items:end;">
+        <div class="form-group" style="margin:0;"><label>Destino</label><input type="text" id="det-destino" /></div>
+        <div class="form-group" style="margin:0;">
+          <label>Forma Pago</label>
+          <select id="det-pago">
+            <option value="EFECTIVO">EFECTIVO</option><option value="YAPE">YAPE</option>
+            <option value="PLIN">PLIN</option><option value="TRANSFERENCIA">TRANSFERENCIA</option><option value="RESERVA">RESERVA</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;"><label>Importe S/</label><input type="number" id="det-importe" step="0.5" /></div>
+        <button class="btn btn-primary" onclick="guardarCambiosAsiento()">Guardar Cambios</button>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL PARA CAMBIAR ASIENTO EN EL MISMO BUS -->
+    <div id="det-sub-cambiar" style="display:none; background:#fff3cd; padding:10px; border:1px solid #ffca2c; border-radius:6px; margin-bottom:12px;">
+      <div style="display:flex; gap:10px; align-items:end;">
+        <div class="form-group" style="margin:0; flex:1;">
+          <label>SELECCIONE NUEVO ASIENTO LIBRE EN ESTE BUS:</label>
+          <select id="det-nuevo-asiento"></select>
+        </div>
+        <button class="btn btn-primary" onclick="ejecutarCambioAsiento()">Confirmar Cambio de Asiento</button>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL PARA POSTERGAR A OTRA FECHA / SALIDA -->
+    <div id="det-sub-postergar" style="display:none; background:#e0fbfc; padding:10px; border:1px solid #98c1d9; border-radius:6px; margin-bottom:12px;">
+      <div style="display:grid; grid-template-columns: 1fr 140px auto; gap:8px; align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label>NUEVA SALIDA / FECHA DE VIAJE:</label>
+          <select id="det-nueva-salida" onchange="cargarLibresNuevaSalida()"></select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>ASIENTO LIBRE:</label>
+          <select id="det-asiento-postergar"></select>
+        </div>
+        <button class="btn btn-primary" onclick="ejecutarPostergacion(false)">Confirmar Postergación</button>
+      </div>
+    </div>
+
+    <!-- BOTONERA DE ACCIONES EN FILA (IDÉNTICA A TU CAPTURA) -->
+    <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:6px; margin-bottom:12px;">
+      <button class="btn" style="background:#d8f3dc; border:1px solid #52b788; font-weight:bold; padding:8px 4px;" onclick="mostrarSubPanelDetalle('postergar')">POSTERGAR</button>
+      <button class="btn" style="background:#d8f3dc; border:1px solid #52b788; font-weight:bold; padding:8px 4px; font-size:11px;" onclick="ejecutarPostergacion(true)">Postergación indefinida</button>
+      <button class="btn" style="background:#d8f3dc; border:1px solid #52b788; font-weight:bold; padding:8px 4px;" onclick="mostrarSubPanelDetalle('cambiar')">CAMBIAR ASIENTO</button>
+      <button class="btn" style="background:#ffccd5; border:1px solid #e63946; color:#9b0000; font-weight:bold; padding:8px 4px;" onclick="anularDesdeModalDetalle()">ANULAR ASIENTO</button>
+      <button class="btn" style="background:#caf0f8; border:1px solid #0077b6; color:#03045e; font-weight:bold; padding:8px 4px;" onclick="imprimirCopiaDesdeDetalle()">SACAR COPIA</button>
+      <button class="btn" style="background:#d8f3dc; border:1px solid #52b788; font-weight:bold; padding:8px 4px;" onclick="mostrarSubPanelDetalle('modificar')">MODIFICAR PASAJERO</button>
+    </div>
+
+    <div id="det-linea-pie" style="text-align:center; font-size:12px; font-weight:bold; color:#333;"></div>
+  </div>
+</div>
+
+  <!-- VISTA HISTORIAL Y BÚSQUEDA DE ENCOMIENDAS -->
+  <div id="vista-encomiendas" style="display:none; background:#fff; border:1px solid #999; border-radius:6px; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #2d6a4f; padding-bottom:10px; margin-bottom:12px;">
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="mostrarVista('venta')">← VOLVER A PASAJES</button>
+        <button class="btn btn-warn" onclick="abrirModal('modal-encomienda')">+ NUEVA ENCOMIENDA</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="date" id="enc-filtro-fecha" onchange="cargarEncomiendas()" style="padding:5px; border:1px solid #888; border-radius:4px;" />
+        <input type="text" id="enc-buscar" placeholder="Buscar por DNI, Remitente, Consignado o Serie..." onkeyup="cargarEncomiendas()" style="padding:6px 10px; border:1px solid #888; border-radius:4px; width:280px;" />
+        <button class="btn" onclick="document.getElementById('enc-filtro-fecha').value=''; document.getElementById('enc-buscar').value=''; cargarEncomiendas();">Ver Últimas</button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="background:#0077b6; color:#fff;">FECHA REGISTRO</th>
+          <th style="background:#0077b6; color:#fff;">GUÍA / CPE</th>
+          <th style="background:#0077b6; color:#fff;">REMITENTE (DNI/RUC)</th>
+          <th style="background:#0077b6; color:#fff;">CONSIGNADO</th>
+          <th style="background:#0077b6; color:#fff;">DESTINO / DETALLE</th>
+          <th style="background:#0077b6; color:#fff;">PAGO</th>
+          <th style="background:#0077b6; color:#fff;">IMPORTE</th>
+          <th style="background:#0077b6; color:#fff; text-align:center;">ACCIÓN</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-encomiendas"></tbody>
+    </table>
+  </div>
+
+<!-- MODAL VENTA PASAJE -->
+<div id="modal-venta" class="modal-bg">
+  <div class="modal">
+    <h3>Vender Pasaje - Asiento #<span id="m-asiento"></span> (Piso <span id="m-piso"></span>)</h3>
+    <div class="form-group">
+      <label>Tipo Comprobante</label>
+      <select id="v-tipo">
+        <option value="03">BOLETA ELECTRÓNICA (DNI)</option>
+        <option value="01">FACTURA ELECTRÓNICA (RUC)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>DNI / RUC <span id="v-doc-estado" style="color:#2d6a4f; font-weight:normal;"></span></label>
+      <div style="display:flex; gap:5px;">
+        <input type="text" id="v-dni" maxlength="11" onkeyup="autoBuscarDoc('v-dni', 'v-nombre', 'v-doc-estado')" />
+        <button type="button" class="btn" onclick="autoBuscarDoc('v-dni', 'v-nombre', 'v-doc-estado', true)">Buscar</button>
+      </div>
+    </div>
+    <div class="form-group"><label>Apellidos y Nombres / Razón Social</label><input type="text" id="v-nombre" /></div>
+    <div style="display:grid; grid-template-columns: 110px 1fr; gap:8px;">
+      <div class="form-group">
+        <label>Edad (SUTRAN) *</label>
+        <input type="number" id="v-edad" min="0" max="115" placeholder="Ej. 32" onchange="verificarMenorEdad()" />
+      </div>
+      <div class="form-group">
+        <label>Celular</label>
+        <input type="text" id="v-celular" maxlength="9" placeholder="Ej. 984234698" />
+      </div>
+    </div>
+    <div id="aviso-menor-edad" style="display:none; background:#fff3cd; border:1px solid #ffca2c; color:#664d03; padding:6px; border-radius:4px; font-size:11px; margin-bottom:8px; font-weight:bold;">
+      ⚠️ PASAJERO MENOR DE EDAD: Verificar autorización notarial / viaje con padres (Normativa SUTRAN).
+    </div>
+    <div class="form-group">
+      <label>Destino / Sub-Ruta (Tarifa automática según Piso)</label>
+      <select id="v-destino-select" onchange="aplicarTarifaPorDestino()"></select>
+      <input type="text" id="v-destino" placeholder="O escribe otro destino..." style="margin-top:4px;" />
+    </div>
+    <div class="form-group">
+      <label>Forma de Pago</label>
+      <select id="v-pago">
+        <option value="EFECTIVO">EFECTIVO</option>
+        <option value="YAPE">YAPE</option>
+        <option value="PLIN">PLIN</option>
+        <option value="RESERVA">RESERVA</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Importe (S/)</label><input type="number" id="v-importe" value="60.00" step="0.50" /></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarVenta()">Emitir y Ver Ticket PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ENCOMIENDA -->
+<div id="modal-encomienda" class="modal-bg">
+  <div class="modal">
+    <h3>Registrar Encomienda en Salida Actual</h3>
+    <div class="form-group">
+      <label>Tipo Comprobante</label>
+      <select id="e-tipo">
+        <option value="03">BOLETA ELECTRÓNICA</option>
+        <option value="01">FACTURA ELECTRÓNICA</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>DNI / RUC Remitente <span id="e-doc-estado" style="color:#2d6a4f; font-weight:normal;"></span></label>
+      <div style="display:flex; gap:5px;">
+        <input type="text" id="e-dni" maxlength="11" onkeyup="autoBuscarDoc('e-dni', 'e-nombre', 'e-doc-estado')" />
+        <button type="button" class="btn" onclick="autoBuscarDoc('e-dni', 'e-nombre', 'e-doc-estado', true)">Buscar</button>
+      </div>
+    </div>
+    <div class="form-group"><label>Remitente</label><input type="text" id="e-nombre" /></div>
+    <div class="form-group"><label>Consignado (Quien recoge)</label><input type="text" id="e-consignado" /></div>
+    <div class="form-group"><label>Destino</label><input type="text" id="e-destino" value="HUANUCO" /></div>
+    <div class="form-group"><label>Descripción del Paquete</label><input type="text" id="e-desc" placeholder="Ej. 01 CAJA DE REPUESTOS" /></div>
+    <div class="form-group">
+      <label>Forma de Pago</label>
+    <div class="form-group">
+      <label>Forma de Pago</label>
+      <select id="e-pago">
+        <option value="EFECTIVO">EFECTIVO</option>
+        <option value="YAPE">YAPE</option>
+        <option value="PLIN">PLIN</option>
+        <option value="CONTRAENTREGA">CONTRAENTREGA (PAGO EN DESTINO)</option>
+      </select>
+    </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div class="form-group"><label>Flete (S/)</label><input type="number" id="e-importe" value="20.00" /></div>
+      <div class="form-group"><label>Clave Recojo (4 dígitos) *</label><input type="password" id="e-clave" maxlength="4" placeholder="Ej. 4589" /></div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEncomienda()">Emitir Ticket Encomienda</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA SALIDA -->
+<div id="modal-salida" class="modal-bg">
+  <div class="modal">
+    <h3>Programar Nueva Salida</h3>
+    <div class="form-group"><label>Origen</label><input type="text" id="s-origen" value="LIMA" /></div>
+    <div class="form-group"><label>Destino</label><input type="text" id="s-destino" value="HUANUCO - PUCALLPA" /></div>
+    <div class="form-group"><label>Fecha (DD/MM/AAAA)</label><input type="text" id="s-fecha" value="27/12/2026" /></div>
+    <div class="form-group"><label>Hora (Ej. 08:30 PM)</label><input type="text" id="s-hora" value="08:30 PM" /></div>
+    <div class="form-group"><label>Bus</label><select id="s-bus"></select></div>
+    <div class="form-group"><label>Conductor Principal</label><input type="text" id="s-cond" value="FLORENCIO MALLQUI AYALA" /></div>
+    <div class="form-group"><label>N° Licencia</label><input type="text" id="s-lic" value="Q40123456" /></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="crearSalida()">Crear Salida</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO BUS -->
+<div id="modal-bus" class="modal-bg">
+  <div class="modal">
+    <h3>Registrar Nuevo Bus</h3>
+    <div class="form-group"><label>Flota / Nombre</label><input type="text" id="b-flota" placeholder="Ej. XJP DORADO" /></div>
+    <div class="form-group"><label>Placa</label><input type="text" id="b-placa" placeholder="Ej. C8U968" /></div>
+    <div class="form-group"><label>Capacidad Asientos</label><input type="number" id="b-cap" value="60" /></div>
+    <div class="form-group"><label>TUC</label><input type="text" id="b-tuc" /></div>
+    <div class="form-group"><label>Póliza SOAT</label><input type="text" id="b-poliza" /></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="cerrarModales()">Cancelar</button>
+      <button class="btn btn-primary" onclick="crearBus()">Guardar Bus</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CIERRE DE CUADRO -->
+<div id="modal-cierre" class="modal-bg">
+  <div class="modal">
+    <h3>Cerrar Cuadro / Liquidación</h3>
+    <div class="form-group"><label>Comisión Agencia (%)</label><input type="number" id="c-comision" value="10" step="0.5" /></div>
+    <div class="form-group"><label>Descuento Embarque / Desembarque (S/)</label><input type="number" id="c-descuento" value="15.00" step="0.5" /></div>
+    <div id="resultado-cierre" style="background:#f8f9fa; padding:10px; border-radius:5px; font-size:12px; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="cerrarModales()">Cerrar</button>
+      <button class="btn btn-warn" onclick="ejecutarCierre()">Confirmar Cierre</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let salidaActual = 1;
+  let asientoSel = null;
+  let pisoSel = null;
+
+  async function cargarCatalogos() {
+    const res = await fetch('/api/catalogos');
+    const data = await res.json();
+    const selSal = document.getElementById('select-salida');
+    const selBus = document.getElementById('s-bus');
+    selSal.innerHTML = ''; selBus.innerHTML = '';
+
+    data.salidas.forEach(s => {
+      selSal.innerHTML += `<option value="${s.id}">#${s.id} | ${s.origen} - ${s.destino} (${s.fecha_salida} ${s.hora_salida}) [${s.placa}]</option>`;
+    });
+    data.buses.forEach(b => {
+      selBus.innerHTML += `<option value="${b.id}">${b.flota} - ${b.placa} (${b.capacidad} as.)</option>`;
+    });
+    if (data.salidas.length > 0) {
+      salidaActual = data.salidas[0].id;
+      selSal.value = salidaActual;
+    }
+  }
+
+  function cambiarSalida() {
+    salidaActual = parseInt(document.getElementById('select-salida').value);
+    cargarCroquis();
+  }
+
+  function mostrarVista(v) {
+    document.getElementById('vista-menu').style.display = (v === 'menu') ? 'block' : 'none';
+    document.getElementById('vista-venta').style.display = (v === 'venta') ? 'block' : 'none';
+    document.getElementById('vista-empresa').style.display = (v === 'empresa') ? 'block' : 'none';
+    document.getElementById('vista-personal').style.display = (v === 'personal') ? 'block' : 'none';
+    document.getElementById('vista-oficinas').style.display = (v === 'oficinas') ? 'block' : 'none';
+    document.getElementById('vista-salidas').style.display = (v === 'salidas') ? 'block' : 'none';
+    document.getElementById('vista-editar-salida').style.display = (v === 'editar-salida') ? 'block' : 'none';
+    document.getElementById('vista-buses').style.display = (v === 'buses') ? 'block' : 'none';
+    document.getElementById('vista-encomiendas').style.display = (v === 'encomiendas') ? 'block' : 'none';
+    if (v === 'venta') cargarCroquis();
+    if (v === 'empresa') cargarEmpresas();
+    if (v === 'personal') cargarPersonal();
+    if (v === 'oficinas') cargarOficinas();
+    if (v === 'salidas') buscarSalidasFiltradas();
+    if (v === 'buses') cargarBuses();
+    if (v === 'encomiendas') cargarEncomiendas();
+  }
+
+  function abrirModal(id) { document.getElementById(id).style.display = 'flex'; }
+  function cerrarModales() { document.querySelectorAll('.modal-bg').forEach(m => m.style.display = 'none'); }
+
+  let tarifasSalidaActual = [];
+
+  function aplicarTarifaPorDestino() {
+    const sel = document.getElementById('v-destino-select');
+    if (!sel || sel.selectedIndex < 0) return;
+    const opt = sel.options[sel.selectedIndex];
+    if (opt.value) {
+      document.getElementById('v-destino').value = opt.value;
+      const p1 = parseFloat(opt.getAttribute('data-p1')) || 0;
+      const p2 = parseFloat(opt.getAttribute('data-p2')) || 0;
+      document.getElementById('v-importe').value = (pisoSel === 1 ? p1 : p2).toFixed(2);
+    }
+  }
+
+  function renderizarCeldaBus(c, contenedor, tbody) {
+    const div = document.createElement('div');
+    if (c.tipo === 'VACIO') {
+      div.style.cssText = 'min-height:52px;';
+      contenedor.appendChild(div);
+      return;
+    }
+    if (c.tipo === 'ICONO') {
+      div.className = 'asiento';
+      div.style.cssText = 'background:#adb5bd; color:#111; font-weight:bold; justify-content:center; cursor:default;';
+      div.innerHTML = `<div class="num">${c.texto}</div>`;
+      contenedor.appendChild(div);
+      return;
+    }
+    div.className = `asiento ${c.estado}`;
+    if (c.estado === 'BLOQUEADO') {
+      div.style.cssText = 'background:#495057; color:#fff; cursor:not-allowed;';
+      div.innerHTML = `<div class="num">${c.asiento}</div><div class="tag">BLOQ</div>`;
+      contenedor.appendChild(div);
+      return;
+    }
+    if (c.estado === 'VENDIDO' && c.color) {
+      div.style.background = c.color;
+      div.style.color = '#fff';
+    }
+    div.innerHTML = `<div class="num">${c.asiento}</div><div class="tag">${c.estado === 'LIBRE' ? 'LIBRE' : (c.oficina || c.forma_pago)}</div>`;
+    div.onclick = () => {
+      if (c.estado !== 'LIBRE') {
+      abrirModalDetalleAsiento(c);
+        return;
+      }
+      asientoSel = c.asiento;
+      pisoSel = c.piso;
+      document.getElementById('m-asiento').innerText = c.asiento;
+      document.getElementById('m-piso').innerText = c.piso;
+
+      const selDest = document.getElementById('v-destino-select');
+      selDest.innerHTML = '';
+      if (tarifasSalidaActual.length > 0) {
+        tarifasSalidaActual.forEach(t => {
+          const precioPiso = (c.piso === 1) ? t.precio_piso1 : t.precio_piso2;
+          selDest.innerHTML += `<option value="${t.subruta}" data-p1="${t.precio_piso1}" data-p2="${t.precio_piso2}">${t.subruta} — S/ ${precioPiso.toFixed(2)} (Piso ${c.piso})</option>`;
+        });
+        aplicarTarifaPorDestino();
+      } else {
+        selDest.innerHTML = '<option value="">-- Tarifa manual --</option>';
+      }
+      abrirModal('modal-venta');
+    };
+    contenedor.appendChild(div);
+
+    if (c.estado !== 'LIBRE') {
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${c.asiento}</b></td>
+          <td>${c.pasajero}</td>
+          <td>${c.forma_pago}</td>
+          <td>${c.importe.toFixed(2)}</td>
+          <td>
+            <button class="btn" style="padding:2px 5px;" onclick="window.open('/api/pdf/ticket/${c.id_comprobante}','_blank')">PDF</button>
+            <button class="btn btn-danger" style="padding:2px 5px;" onclick="anularVenta(${c.id_comprobante})">X</button>
+          </td>
+        </tr>`;
+    }
+  }
+
+  async function cargarCroquis() {
+    const res = await fetch(`/api/salidas/${salidaActual}/croquis`);
+    const data = await res.json();
+    tarifasSalidaActual = data.tarifas || [];
+
+    document.getElementById('ruta-info').innerText = `${data.salida.origen} A ${data.salida.destino} [${data.salida.estado}]`;
+    document.getElementById('bus-info').innerText = `«${data.salida.flota}» ${data.salida.placa} | ${data.salida.fecha_salida} ${data.salida.hora_salida}`;
+    document.getElementById('cnt-libres').innerText = data.resumen.libres;
+    document.getElementById('cnt-vendidos').innerText = data.resumen.vendidos;
+    document.getElementById('cnt-reservados').innerText = data.resumen.reservados;
+
+    const g2 = document.getElementById('grid-piso2');
+    const g1 = document.getElementById('grid-piso1');
+    const tbody = document.getElementById('tabla-pasajeros');
+    g2.innerHTML = ''; g1.innerHTML = ''; tbody.innerHTML = '';
+
+    const titulosPiso = g2.parentElement.querySelectorAll('.piso-titulo');
+    const tienePiso2 = (data.celdas_piso2 && data.celdas_piso2.length > 0);
+    if (titulosPiso[0]) titulosPiso[0].style.display = tienePiso2 ? 'block' : 'none';
+    g2.style.display = tienePiso2 ? 'grid' : 'none';
+    if (titulosPiso[1]) {
+      titulosPiso[1].innerText = tienePiso2 ? 'PISO 1 (ASIENTOS 49 AL 60)' : `SALÓN ÚNICO — 1 PISO (${data.salida.capacidad || 60} ASIENTOS)`;
+    }
+    g1.style.gridTemplateColumns = (data.celdas_piso1 && data.celdas_piso1.length > 40)
+      ? 'repeat(15, 1fr)'
+      : ((data.celdas_piso1 && data.celdas_piso1.length === 40) ? 'repeat(8, 1fr)' : 'repeat(12, 1fr)');
+
+    (data.celdas_piso2 || []).forEach(c => renderizarCeldaBus(c, g2, tbody));
+    (data.celdas_piso1 || []).forEach(c => renderizarCeldaBus(c, g1, tbody));
+  }
+
+  async function guardarVenta() {
+    const payload = {
+      tipo_comprobante: document.getElementById('v-tipo').value,
+      id_salida: salidaActual,
+      id_oficina: parseInt(document.getElementById('select-oficina-activa').value) || 1,
+      usuario_venta: (usuarioLogueado ? usuarioLogueado.apellidos_nombres : document.getElementById('select-usuario-activo').value),
+      piso: pisoSel,
+      asiento: asientoSel,
+      doc_cliente: document.getElementById('v-dni').value.trim(),
+      nombre_cliente: document.getElementById('v-nombre').value.trim(),
+      edad: document.getElementById('v-edad').value.trim(),
+      celular: document.getElementById('v-celular').value.trim(),
+      destino_final: document.getElementById('v-destino').value.trim(),
+      forma_pago: document.getElementById('v-pago').value,
+      importe: parseFloat(document.getElementById('v-importe').value)
+    };
+    if (!payload.doc_cliente || !payload.nombre_cliente) { alert('Completa DNI/RUC y Nombre'); return; }
+    const res = await fetch('/api/pasajes/vender', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const r = await res.json();
+    if (!res.ok) { alert(r.detail); return; }
+    document.getElementById('v-dni').value = '';
+    document.getElementById('v-nombre').value = '';
+    cerrarModales();
+    cargarCroquis();
+    window.open(`/api/pdf/ticket/${r.id_comprobante}`, '_blank');
+  }
+
+  async function guardarEncomienda() {
+    const payload = {
+      tipo_comprobante: document.getElementById('e-tipo').value,
+      id_salida: salidaActual,
+      id_oficina: parseInt(document.getElementById('select-oficina-activa').value) || 1,
+      usuario_venta: (usuarioLogueado ? usuarioLogueado.apellidos_nombres : document.getElementById('select-usuario-activo').value),
+      doc_cliente: document.getElementById('e-dni').value.trim(),
+      nombre_cliente: document.getElementById('e-nombre').value.trim(),
+      consignado: document.getElementById('e-consignado').value.trim(),
+      destino_final: document.getElementById('e-destino').value.trim(),
+      descripcion: document.getElementById('e-desc').value.trim(),
+      forma_pago: document.getElementById('e-pago').value,
+      importe: parseFloat(document.getElementById('e-importe').value),
+      clave_recojo: document.getElementById('e-clave').value.trim()
+    };
+    const res = await fetch('/api/encomiendas/vender', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const r = await res.json();
+    if (!res.ok) { alert(r.detail); return; }
+    cerrarModales();
+    document.getElementById('e-clave').value = '';
+    if (document.getElementById('vista-encomiendas').style.display === 'block') cargarEncomiendas();
+    window.open(`/api/pdf/ticket/${r.id_comprobante}`, '_blank');
+  }
+
+  async function anularVenta(idComp) {
+    if (!confirm('¿Liberar este asiento y anular el comprobante?')) return;
+    await fetch(`/api/comprobantes/${idComp}`, { method: 'DELETE' });
+    cargarCroquis();
+  }
+
+  async function crearSalida() {
+    const res = await fetch('/api/salidas', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origen: document.getElementById('s-origen').value,
+        destino: document.getElementById('s-destino').value,
+        fecha_salida: document.getElementById('s-fecha').value,
+        hora_salida: document.getElementById('s-hora').value,
+        id_bus: parseInt(document.getElementById('s-bus').value),
+        conductor1: document.getElementById('s-cond').value,
+        licencia1: document.getElementById('s-lic').value
+      })
+    });
+    if (res.ok) { await cargarCatalogos(); cerrarModales(); mostrarVista('venta'); }
+  }
+
+  async function crearBus() {
+    const res = await fetch('/api/buses', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        flota: document.getElementById('b-flota').value,
+        placa: document.getElementById('b-placa').value,
+        capacidad: parseInt(document.getElementById('b-cap').value),
+        tuc: document.getElementById('b-tuc').value,
+        poliza: document.getElementById('b-poliza').value
+      })
+    });
+    if (res.ok) { await cargarCatalogos(); cerrarModales(); alert('Bus guardado'); }
+  }
+
+  async function ejecutarCierre() {
+    const res = await fetch(`/api/salidas/${salidaActual}/cerrar-cuadro`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        comision_pct: parseFloat(document.getElementById('c-comision').value),
+        descuento_embarque: parseFloat(document.getElementById('c-descuento').value)
+      })
+    });
+    const r = await res.json();
+    document.getElementById('resultado-cierre').innerHTML = `
+      <b>LIQUIDACIÓN: ${r.nro_liquidacion}</b><br>
+      Total Bruto: S/ ${r.total_bruto.toFixed(2)}<br>
+      Comisión: - S/ ${r.comision.toFixed(2)}<br>
+      Descuento Embarque: - S/ ${r.descuento.toFixed(2)}<br>
+      <hr><b>TOTAL NETO A PAGAR: S/ ${r.neto_pagar.toFixed(2)}</b>
+    `;
+    cargarCroquis();
+  }
+  let empresasGuardadas = [];
+
+  async function cargarEmpresas() {
+    const res = await fetch('/api/empresas');
+    empresasGuardadas = await res.json();
+    const sel = document.getElementById('emp-lista');
+    sel.innerHTML = '<option value="">-- Guardadas --</option>';
+    empresasGuardadas.forEach((e, idx) => {
+      sel.innerHTML += `<option value="${idx}">${e.ruc} - ${e.razon_social}</option>`;
+    });
+    if (empresasGuardadas.length > 0) rellenarFormularioEmpresa(empresasGuardadas[0]);
+  }
+
+  function rellenarFormularioEmpresa(e) {
+    document.getElementById('emp-ruc').value = e.ruc || '';
+    document.getElementById('emp-razon').value = e.razon_social || '';
+    document.getElementById('emp-comercial').value = e.nombre_comercial || '';
+    document.getElementById('emp-direccion').value = e.direccion || '';
+    document.getElementById('emp-dep').value = e.departamento || '';
+    document.getElementById('emp-prov').value = e.provincia || '';
+    document.getElementById('emp-dist').value = e.distrito || '';
+    document.getElementById('emp-ubigeo').value = e.ubigeo || '';
+    document.getElementById('emp-whatsapp').value = e.whatsapp || '';
+    document.getElementById('emp-correo').value = e.correo || '';
+    document.getElementById('emp-vence').value = e.vence_certificado || '';
+    document.getElementById('emp-obs').value = e.observaciones || '';
+
+    document.querySelector('header h1').innerText = e.razon_social;
+    document.getElementById('resumen-empresa-menu').innerHTML =
+      `<b>Empresa Activa:</b> ${e.razon_social}<br><b>RUC:</b> ${e.ruc}<br><b>Dirección:</b> ${e.direccion}`;
+  }
+
+  function seleccionarEmpresaGuardada() {
+    const idx = document.getElementById('emp-lista').value;
+    if (idx !== '') rellenarFormularioEmpresa(empresasGuardadas[parseInt(idx)]);
+  }
+
+  async function guardarDatosEmpresa() {
+    const payload = {
+      ruc: document.getElementById('emp-ruc').value,
+      razon_social: document.getElementById('emp-razon').value,
+      nombre_comercial: document.getElementById('emp-comercial').value,
+      direccion: document.getElementById('emp-direccion').value,
+      departamento: document.getElementById('emp-dep').value,
+      provincia: document.getElementById('emp-prov').value,
+      distrito: document.getElementById('emp-dist').value,
+      ubigeo: document.getElementById('emp-ubigeo').value,
+      whatsapp: document.getElementById('emp-whatsapp').value,
+      correo: document.getElementById('emp-correo').value,
+      vence_certificado: document.getElementById('emp-vence').value,
+      observaciones: document.getElementById('emp-obs').value
+    };
+    const res = await fetch('/api/empresas/guardar', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      alert('Datos de empresa guardados y activados.');
+      await cargarEmpresas();
+    }
+  }
+
+  cargarEmpresas();
+  let listaPersonalGlobal = [];
+
+  async function cargarPersonal() {
+    const q = document.getElementById('per-buscar') ? document.getElementById('per-buscar').value : '';
+    const res = await fetch('/api/personal?q=' + encodeURIComponent(q));
+    listaPersonalGlobal = await res.json();
+    const tbody = document.getElementById('tabla-personal');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    listaPersonalGlobal.forEach((p, idx) => {
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${p.nro_documento}</b></td>
+          <td>${p.apellidos_nombres}</td>
+          <td>${p.cargo}</td>
+          <td style="text-align:center;">
+            <button class="btn" style="padding:4px 10px;" onclick="abrirModalPersonal(${idx})">MODIFICAR</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  function abrirModalPersonal(idx = null) {
+    if (idx !== null) {
+      const p = listaPersonalGlobal[idx];
+      document.getElementById('titulo-modal-personal').innerText = 'Modificar Personal / Conductor';
+      document.getElementById('p-id').value = p.id;
+      document.getElementById('p-doc').value = p.nro_documento;
+      document.getElementById('p-nombre').value = p.apellidos_nombres;
+      document.getElementById('p-cargo').value = p.cargo;
+      document.getElementById('p-clave').value = p.clave || '1234';
+    } else {
+      document.getElementById('titulo-modal-personal').innerText = 'Registrar Personal / Conductor';
+      document.getElementById('p-id').value = '';
+      document.getElementById('p-doc').value = '';
+      document.getElementById('p-nombre').value = '';
+      document.getElementById('p-cargo').value = 'CONDUCTOR';
+      document.getElementById('p-clave').value = '1234';
+    }
+    abrirModal('modal-personal');
+  }
+
+  async function guardarPersonal() {
+    const idVal = document.getElementById('p-id').value;
+    const payload = {
+      id: idVal ? parseInt(idVal) : null,
+      nro_documento: document.getElementById('p-doc').value.trim(),
+      apellidos_nombres: document.getElementById('p-nombre').value.trim(),
+      cargo: document.getElementById('p-cargo').value,
+      clave: document.getElementById('p-clave').value.trim()
+    };
+    if (!payload.nro_documento || !payload.apellidos_nombres) {
+      alert('Completa el Documento/Licencia y Apellidos y Nombres');
+      return;
+    }
+    const res = await fetch('/api/personal/guardar', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const r = await res.json();
+    if (!res.ok) { alert(r.detail); return; }
+    cerrarModales();
+    cargarPersonal();
+  }
+
+  let listaOficinasGlobal = [];
+
+  async function cargarOficinas() {
+    const q = document.getElementById('of-buscar') ? document.getElementById('of-buscar').value : '';
+    const res = await fetch('/api/oficinas?q=' + encodeURIComponent(q));
+    listaOficinasGlobal = await res.json();
+
+    const selOf = document.getElementById('select-oficina-activa');
+    if (selOf && q === '') {
+      const prev = selOf.value;
+      selOf.innerHTML = '';
+      listaOficinasGlobal.forEach(o => {
+        selOf.innerHTML += `<option value="${o.id}">${o.nombre} (${o.serie_pasaje})</option>`;
+      });
+      if (prev) selOf.value = prev;
+    }
+
+    const tbody = document.getElementById('tabla-oficinas');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    listaOficinasGlobal.forEach((o, idx) => {
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${o.ciudad}</b></td>
+          <td style="background:${o.color}; color:#fff; font-weight:bold;">${o.nombre}</td>
+          <td>${o.direccion || ''}</td>
+          <td>${o.tipo_oficina || 'TERMINAL'}</td>
+          <td><b>${o.serie_pasaje}</b></td>
+          <td><b>${o.serie_encomienda}</b></td>
+          <td style="text-align:center;"><button class="btn" style="padding:4px 10px;" onclick="abrirModalOficina(${idx})">Modificar</button></td>
+        </tr>`;
+    });
+  }
+
+  function abrirModalOficina(idx = null) {
+    if (idx !== null) {
+      const o = listaOficinasGlobal[idx];
+      document.getElementById('titulo-modal-oficina').innerText = 'Modificar Oficina';
+      document.getElementById('of-id').value = o.id;
+      document.getElementById('of-ciudad').value = o.ciudad;
+      document.getElementById('of-nombre').value = o.nombre;
+      document.getElementById('of-direccion').value = o.direccion || '';
+      document.getElementById('of-tel').value = o.telefonos || '';
+      document.getElementById('of-tipo').value = o.tipo_oficina || 'TERMINAL';
+      document.getElementById('of-color').value = o.color || '#9d4edd';
+      document.getElementById('of-serie-p').value = o.serie_pasaje || 'B001';
+      document.getElementById('of-serie-e').value = o.serie_encomienda || 'B002';
+    } else {
+      document.getElementById('titulo-modal-oficina').innerText = 'Nueva Oficina';
+      document.getElementById('of-id').value = '';
+      document.getElementById('of-ciudad').value = '';
+      document.getElementById('of-nombre').value = '';
+      document.getElementById('of-direccion').value = '';
+      document.getElementById('of-tel').value = '';
+      document.getElementById('of-tipo').value = 'TERMINAL';
+      document.getElementById('of-color').value = '#ff9f1c';
+      document.getElementById('of-serie-p').value = 'B001';
+      document.getElementById('of-serie-e').value = 'B002';
+    }
+    cargarEquiposDeOficina(idx !== null ? listaOficinasGlobal[idx].id : null);
+    abrirModal('modal-oficina');
+  }
+
+  async function guardarOficina() {
+    const idVal = document.getElementById('of-id').value;
+    const payload = {
+      id: idVal ? parseInt(idVal) : null,
+      ciudad: document.getElementById('of-ciudad').value.trim(),
+      nombre: document.getElementById('of-nombre').value.trim(),
+      direccion: document.getElementById('of-direccion').value.trim(),
+      telefonos: document.getElementById('of-tel').value.trim(),
+      tipo_oficina: document.getElementById('of-tipo').value,
+      color: document.getElementById('of-color').value,
+      serie_pasaje: document.getElementById('of-serie-p').value.trim(),
+      serie_encomienda: document.getElementById('of-serie-e').value.trim()
+    };
+    if (!payload.ciudad || !payload.nombre) { alert('Completa Ciudad y Nombre de Oficina'); return; }
+    const res = await fetch('/api/oficinas/guardar', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (res.ok) { cerrarModales(); cargarOficinas(); }
+  }
+
+  cargarOficinas();
+
+  async function sincronizarUsuariosYConductores() {
+    const res = await fetch('/api/personal');
+    const lista = await res.json();
+
+    const selUser = document.getElementById('select-usuario-activo');
+    const selCond = document.getElementById('s-cond-select');
+    const selEqPer = document.getElementById('eq-personal');
+
+    if (selUser) selUser.innerHTML = '';
+    if (selCond) selCond.innerHTML = '<option value="">-- Seleccione Conductor --</option>';
+    if (selEqPer) selEqPer.innerHTML = '';
+
+    lista.forEach(p => {
+      if (p.cargo === 'VENTAS' || p.cargo === 'ADMINISTRADOR') {
+        if (selUser) selUser.innerHTML += `<option value="${p.apellidos_nombres}">${p.apellidos_nombres} (${p.cargo})</option>`;
+        if (selEqPer) selEqPer.innerHTML += `<option value="${p.id}">${p.apellidos_nombres} (${p.cargo})</option>`;
+      }
+      if (p.cargo === 'CONDUCTOR' && selCond) {
+        selCond.innerHTML += `<option value="${p.apellidos_nombres}" data-lic="${p.nro_documento}">${p.apellidos_nombres} - LIC: ${p.nro_documento}</option>`;
+      }
+    });
+  }
+
+  async function cargarEquiposDeOficina(idOficina) {
+    const bloque = document.getElementById('bloque-equipo-oficina');
+    if (!idOficina) { bloque.style.display = 'none'; return; }
+    bloque.style.display = 'block';
+    const res = await fetch(`/api/oficinas/${idOficina}/equipos`);
+    const eqs = await res.json();
+    const tbody = document.getElementById('tabla-equipos-oficina');
+    tbody.innerHTML = '';
+    eqs.forEach(e => {
+      tbody.innerHTML += `<tr><td>${e.apellidos_nombres}</td><td>${e.cargo}</td><td>${e.nombre_equipo}</td><td><button class="btn btn-danger" style="padding:2px 6px;" onclick="quitarEquipoOficina(${e.id}, ${idOficina})">X</button></td></tr>`;
+    });
+  }
+
+  async function asignarPersonalAOficina() {
+    const idOf = parseInt(document.getElementById('of-id').value);
+    const idPer = parseInt(document.getElementById('eq-personal').value);
+    if (!idOf || !idPer) return;
+    await fetch('/api/oficinas/equipos/asignar', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id_oficina: idOf, id_personal: idPer,
+        nombre_equipo: document.getElementById('eq-caja').value,
+        serie_pasaje: document.getElementById('of-serie-p').value,
+        serie_encomienda: document.getElementById('of-serie-e').value
+      })
+    });
+    cargarEquiposDeOficina(idOf);
+  }
+
+  async function quitarEquipoOficina(idEq, idOf) {
+    await fetch(`/api/oficinas/equipos/${idEq}`, { method: 'DELETE' });
+    cargarEquiposDeOficina(idOf);
+  }
+
+  sincronizarUsuariosYConductores();
+
+  async function buscarSalidasFiltradas() {
+    const fechaInput = document.getElementById('sal-filtro-fecha').value; // YYYY-MM-DD
+    let fechaFmt = '';
+    if (fechaInput) {
+      const p = fechaInput.split('-');
+      fechaFmt = `${p[2]}/${p[1]}/${p[0]}`;
+    }
+    const origen = document.getElementById('sal-filtro-origen').value;
+    const res = await fetch(`/api/salidas-filtradas?fecha=${encodeURIComponent(fechaFmt)}&origen=${encodeURIComponent(origen)}`);
+    const lista = await res.json();
+
+    const tbody = document.getElementById('tabla-salidas-dia');
+    tbody.innerHTML = '';
+    lista.forEach(s => {
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${s.id}</b></td>
+          <td>${s.fecha_salida}</td>
+          <td><b>${s.origen}</b> -> ${s.destino}</td>
+          <td>«${s.flota}» <b>${s.placa}</b></td>
+          <td>${s.hora_salida}</td>
+          <td style="font-size:10px;">${s.resumen_horas || '(Sin horas específicas)'}</td>
+          <td style="text-align:center;">
+            <button class="btn btn-primary" style="padding:3px 8px;" onclick="salidaActual=${s.id}; document.getElementById('select-salida').value=${s.id}; mostrarVista('venta');">Vender</button>
+            <button class="btn" style="padding:3px 8px;" onclick="abrirEditorSalida(${s.id})">Modificar</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  async function abrirEditorSalida(idSalida) {
+    // Cargar buses y conductores en los selectores del editor
+    const cat = await (await fetch('/api/catalogos')).json();
+    const selBus = document.getElementById('ed-sal-bus');
+    selBus.innerHTML = '';
+    cat.buses.forEach(b => {
+      selBus.innerHTML += `<option value="${b.id}">${b.flota} - ${b.placa}</option>`;
+    });
+
+    const pers = await (await fetch('/api/personal')).json();
+    const selCond = document.getElementById('ed-sal-cond');
+    selCond.innerHTML = '<option value="">-- Seleccione Conductor --</option>';
+    pers.filter(p => p.cargo === 'CONDUCTOR').forEach(c => {
+      selCond.innerHTML += `<option value="${c.apellidos_nombres}" data-lic="${c.nro_documento}">${c.apellidos_nombres} (${c.nro_documento})</option>`;
+    });
+
+    const tbodyHrs = document.getElementById('tabla-horas-oficinas');
+    const tbodyTar = document.getElementById('tabla-tarifas-subruta');
+    tbodyHrs.innerHTML = ''; tbodyTar.innerHTML = '';
+
+    if (idSalida) {
+      const det = await (await fetch(`/api/salidas/${idSalida}/detalle`)).json();
+      const s = det.salida;
+      document.getElementById('ed-sal-id').value = s.id;
+      document.getElementById('ed-sal-origen').value = s.origen;
+      document.getElementById('ed-sal-destino').value = s.destino;
+      document.getElementById('ed-sal-imprime').value = s.como_se_imprime || s.destino;
+      const pF = (s.fecha_salida || '').split('/');
+      document.getElementById('ed-sal-fecha').value = (pF.length === 3) ? `${pF[2]}-${pF[1]}-${pF[0]}` : '';
+      document.getElementById('ed-sal-hora').value = s.hora_salida;
+      selBus.value = s.id_bus;
+      selCond.value = s.conductor1 || '';
+      document.getElementById('ed-sal-lic').value = s.licencia1 || '';
+
+      det.horas_oficinas.forEach(h => {
+        tbodyHrs.innerHTML += `<tr><td>${h.ciudad} - ${h.nombre}</td><td><input type="text" class="inp-hora-of" data-id="${h.id_oficina}" value="${h.hora_oficina}" style="width:100%; padding:4px;" /></td></tr>`;
+      });
+      if (det.tarifas.length > 0) {
+        det.tarifas.forEach(t => agregarFilaTarifa(t.subruta, t.precio_piso1, t.precio_piso2));
+      } else {
+        agregarFilaTarifa('HUANUCO', 80, 60);
+      }
+    } else {
+      document.getElementById('ed-sal-id').value = '';
+      const hoy = new Date();
+      document.getElementById('ed-sal-fecha').value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      const ofs = await (await fetch('/api/oficinas')).json();
+      ofs.forEach(o => {
+        tbodyHrs.innerHTML += `<tr><td>${o.ciudad} - ${o.nombre}</td><td><input type="text" class="inp-hora-of" data-id="${o.id}" value="08:30 PM" style="width:100%; padding:4px;" /></td></tr>`;
+      });
+      agregarFilaTarifa('HUANUCO', 80, 60);
+      agregarFilaTarifa('PUCALLPA', 100, 80);
+    }
+    mostrarVista('editar-salida');
+  }
+
+  function actualizarLicenciaEditor() {
+    const sel = document.getElementById('ed-sal-cond');
+    const opt = sel.options[sel.selectedIndex];
+    document.getElementById('ed-sal-lic').value = opt ? (opt.getAttribute('data-lic') || '') : '';
+  }
+
+  function agregarFilaTarifa(subruta = '', p1 = 90, p2 = 60) {
+    const tbody = document.getElementById('tabla-tarifas-subruta');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="tar-sub" value="${subruta}" style="width:100%; padding:4px;" /></td>
+      <td><input type="number" class="tar-p1" value="${p1}" step="0.5" style="width:100%; padding:4px;" /></td>
+      <td><input type="number" class="tar-p2" value="${p2}" step="0.5" style="width:100%; padding:4px;" /></td>
+      <td><button class="btn btn-danger" style="padding:2px 6px;" onclick="this.closest('tr').remove()">X</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  async function guardarSalidaCompleta() {
+    const idVal = document.getElementById('ed-sal-id').value;
+    const tarifas = [];
+    document.querySelectorAll('#tabla-tarifas-subruta tr').forEach(tr => {
+      tarifas.push({
+        subruta: tr.querySelector('.tar-sub').value,
+        precio_piso1: parseFloat(tr.querySelector('.tar-p1').value) || 0,
+        precio_piso2: parseFloat(tr.querySelector('.tar-p2').value) || 0
+      });
+    });
+    const horas_oficinas = [];
+    document.querySelectorAll('.inp-hora-of').forEach(inp => {
+      horas_oficinas.push({
+        id_oficina: parseInt(inp.getAttribute('data-id')),
+        hora_oficina: inp.value
+      });
+    });
+
+    const payload = {
+      id: idVal ? parseInt(idVal) : null,
+      origen: document.getElementById('ed-sal-origen').value,
+      destino: document.getElementById('ed-sal-destino').value,
+      como_se_imprime: document.getElementById('ed-sal-imprime').value,
+      fecha_salida: (() => { const v = document.getElementById('ed-sal-fecha').value; const p = v.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : v; })(),
+      hora_salida: document.getElementById('ed-sal-hora').value,
+      id_bus: parseInt(document.getElementById('ed-sal-bus').value),
+      conductor1: document.getElementById('ed-sal-cond').value,
+      licencia1: document.getElementById('ed-sal-lic').value,
+      tarifas,
+      horas_oficinas
+    };
+
+    const res = await fetch('/api/salidas/guardar-completo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      await cargarCatalogos();
+      mostrarVista('salidas');
+    }
+  }
+  function fechaHoyLocal() {
+    const hoy = new Date();
+    const anio = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+  }
+
+  let listaBusesGlobal = [];
+
+  async function cargarBuses() {
+    const q = document.getElementById('bus-buscar') ? document.getElementById('bus-buscar').value : '';
+    const res = await fetch('/api/buses?q=' + encodeURIComponent(q));
+    listaBusesGlobal = await res.json();
+    const tbody = document.getElementById('tabla-buses');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    listaBusesGlobal.forEach((b, idx) => {
+      tbody.innerHTML += `
+        <tr>
+          <td><b>${b.flota}</b></td>
+          <td><b>${b.placa}</b></td>
+          <td>${b.marca || ''} / ${b.carroceria || ''}</td>
+          <td>${b.nro_pisos || 2} Pisos (${b.capacidad} as.)</td>
+          <td>${b.tuc || ''}</td>
+          <td>${b.poliza || ''}</td>
+          <td>${b.vence_soat || ''}</td>
+          <td style="text-align:center;">
+            <button class="btn" style="padding:4px 10px;" onclick="abrirModalBusCompleto(${idx})">Modificar</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  function cambiarModoPisosBus() {
+    const pisos = document.getElementById('bc-pisos').value;
+    const g2 = document.getElementById('grid-editor-piso2');
+    const g1 = document.getElementById('grid-editor-piso1');
+    if (pisos === '1') {
+      g2.style.display = 'none';
+      g1.style.gridTemplateColumns = 'repeat(15, 1fr)';
+      g1.style.maxWidth = '100%';
+    } else {
+      g2.style.display = 'grid';
+      g1.style.gridTemplateColumns = 'repeat(8, 1fr)';
+      g1.style.maxWidth = '560px';
+    }
+  }
+
+  function dibujarGrillasCroquisBus(mapaP2 = '', mapaP1 = '', pisos = 2) {
+    const g2 = document.getElementById('grid-editor-piso2');
+    const g1 = document.getElementById('grid-editor-piso1');
+    g2.innerHTML = ''; g1.innerHTML = '';
+
+    const arr2 = mapaP2 ? mapaP2.split(',') : [];
+    for (let i = 0; i < 60; i++) {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'celda-p2';
+      inp.value = (arr2[i] || '').trim();
+      inp.style.cssText = 'width:100%; text-align:center; padding:4px 1px; font-size:11px; font-weight:bold; border:1px solid #888; border-radius:3px;';
+      g2.appendChild(inp);
+    }
+
+    const arr1 = mapaP1 ? mapaP1.split(',') : [];
+    const totalP1 = (parseInt(pisos) === 1 || arr1.length > 40) ? 75 : 40;
+    for (let i = 0; i < totalP1; i++) {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'celda-p1';
+      inp.value = (arr1[i] || '').trim();
+      inp.style.cssText = 'width:100%; text-align:center; padding:4px 1px; font-size:11px; font-weight:bold; border:1px solid #888; border-radius:3px;';
+      g1.appendChild(inp);
+    }
+    cambiarModoPisosBus();
+  }
+
+  function cargarPlantillaBus60() {
+    document.getElementById('bc-pisos').value = '2';
+    const p2 = [
+      '4','8','E','C','15','19','23','27','31','35','39','43',
+      '3','7','E','C','16','20','24','28','32','36','40','44',
+      'T','','','','T','','','','T','','','47',
+      '2','6','10','12','14','18','22','26','30','34','38','46',
+      '1','5','9','11','13','17','21','25','29','33','37','48'
+    ].join(',');
+    const p1 = [
+      '','51','54','57','60','','','',
+      '','T','','','','','','',
+      '','50','53','56','59','','','',
+      '','49','52','55','58','','','',
+      '','','','','','','',''
+    ].join(',');
+    dibujarGrillasCroquisBus(p2, p1, 2);
+  }
+
+  function cargarPlantilla1Piso60() {
+    document.getElementById('bc-pisos').value = '1';
+    const p1 = [
+      '4','8','12','16','20','24','28','32','36','40','44','48','52','56','60',
+      '3','7','11','15','19','23','27','31','35','39','43','47','51','55','59',
+      'T','','','','T','','','','T','','','','T','','BAÑO',
+      '2','6','10','14','18','22','26','30','34','38','42','46','50','54','58',
+      '1','5','9','13','17','21','25','29','33','37','41','45','49','53','57'
+    ].join(',');
+    dibujarGrillasCroquisBus('', p1, 1);
+  }
+
+  function abrirModalBusCompleto(idx = null) {
+    if (idx !== null) {
+      const b = listaBusesGlobal[idx];
+      document.getElementById('titulo-modal-bus').innerText = 'Modificar Bus y Croquis';
+      document.getElementById('bc-id').value = b.id;
+      document.getElementById('bc-estado').value = b.estado_bus || 'ACTIVO';
+      document.getElementById('bc-flota').value = b.flota || '';
+      document.getElementById('bc-placa').value = b.placa || '';
+      document.getElementById('bc-pisos').value = b.nro_pisos || 2;
+      document.getElementById('bc-marca').value = b.marca || 'MERCEDES BENZ';
+      document.getElementById('bc-carroceria').value = b.carroceria || 'MARCOPOLO';
+      document.getElementById('bc-tuc').value = b.tuc || '';
+      document.getElementById('bc-prop').value = b.propietario || 'XJP MULTISERVICIOS';
+      document.getElementById('bc-pasaje-pct').value = b.pasaje_pct || 0;
+      document.getElementById('bc-encom-pct').value = b.encomienda_pct || 0;
+      document.getElementById('bc-poliza').value = b.poliza || '';
+      document.getElementById('bc-vence-poliza').value = b.vence_poliza || '';
+      document.getElementById('bc-vence').value = b.vence_soat || '';
+      document.getElementById('bc-vence-rev').value = b.vence_revision || '';
+      dibujarGrillasCroquisBus(b.mapa_piso2 || '', b.mapa_piso1 || '');
+    } else {
+      document.getElementById('titulo-modal-bus').innerText = 'Crear Nuevo Bus y Croquis';
+      document.getElementById('bc-id').value = '';
+      document.getElementById('bc-estado').value = 'ACTIVO';
+      document.getElementById('bc-flota').value = 'XJP VIP';
+      document.getElementById('bc-placa').value = '';
+      document.getElementById('bc-pisos').value = 2;
+      document.getElementById('bc-marca').value = 'MERCEDES BENZ';
+      document.getElementById('bc-carroceria').value = 'MARCOPOLO';
+      document.getElementById('bc-tuc').value = '';
+      document.getElementById('bc-prop').value = 'XJP MULTISERVICIOS';
+      document.getElementById('bc-pasaje-pct').value = 0;
+      document.getElementById('bc-encom-pct').value = 0;
+      document.getElementById('bc-poliza').value = '';
+      document.getElementById('bc-vence-poliza').value = '';
+      document.getElementById('bc-vence').value = '';
+      document.getElementById('bc-vence-rev').value = '';
+      cargarPlantillaBus60();
+    }
+    abrirModal('modal-bus-completo');
+  }
+
+  async function guardarBusCompleto() {
+    const idVal = document.getElementById('bc-id').value;
+    const mapa_piso2 = Array.from(document.querySelectorAll('.celda-p2')).map(i => i.value.trim()).join(',');
+    const mapa_piso1 = Array.from(document.querySelectorAll('.celda-p1')).map(i => i.value.trim()).join(',');
+
+    const payload = {
+      id: idVal ? parseInt(idVal) : null,
+      estado_bus: document.getElementById('bc-estado').value,
+      flota: document.getElementById('bc-flota').value.trim(),
+      placa: document.getElementById('bc-placa').value.trim(),
+      nro_pisos: parseInt(document.getElementById('bc-pisos').value),
+      marca: document.getElementById('bc-marca').value.trim(),
+      carroceria: document.getElementById('bc-carroceria').value.trim(),
+      tuc: document.getElementById('bc-tuc').value.trim(),
+      propietario: document.getElementById('bc-prop').value.trim(),
+      pasaje_pct: parseFloat(document.getElementById('bc-pasaje-pct').value) || 0,
+      encomienda_pct: parseFloat(document.getElementById('bc-encom-pct').value) || 0,
+      poliza: document.getElementById('bc-poliza').value.trim(),
+      vence_poliza: document.getElementById('bc-vence-poliza').value,
+      vence_soat: document.getElementById('bc-vence').value,
+      vence_revision: document.getElementById('bc-vence-rev').value,
+      mapa_piso2,
+      mapa_piso1
+    };
+    if (!payload.flota || !payload.placa) { alert('Completa Flota y Placa del bus'); return; }
+    const res = await fetch('/api/buses/guardar-diseno', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const r = await res.json();
+    if (!res.ok) { alert(r.detail); return; }
+    cerrarModales();
+    cargarBuses();
+    cargarCatalogos();
+  }
+  async function abrirModalTripulacion() {
+    const [persRes, detRes] = await Promise.all([
+      fetch('/api/personal'),
+      fetch(`/api/salidas/${salidaActual}/detalle`)
+    ]);
+    const pers = await persRes.json();
+    const det = await detRes.json();
+    const sal = det.salida;
+
+    const conductores = pers.filter(p => p.cargo === 'CONDUCTOR');
+    const ayudantes = pers.filter(p => p.cargo === 'AYUDANTE' || p.cargo === 'VENTAS');
+
+    ['man-cond1', 'man-cond2', 'man-cond3'].forEach((idSel, idx) => {
+      const sel = document.getElementById(idSel);
+      sel.innerHTML = '<option value="">-- SELECCIONE CONDUCTOR --</option>';
+      conductores.forEach(c => {
+        sel.innerHTML += `<option value="${c.apellidos_nombres}" data-lic="${c.nro_documento}">${c.apellidos_nombres} / ${c.nro_documento}</option>`;
+      });
+      if (idx === 0 && sal.conductor1) sel.value = sal.conductor1;
+      if (idx === 1 && sal.conductor2) sel.value = sal.conductor2;
+      if (idx === 2 && sal.conductor3) sel.value = sal.conductor3;
+    });
+
+    const selAyu = document.getElementById('man-ayudante');
+    selAyu.innerHTML = '<option value="">-- SIN AYUDANTE --</option>';
+    ayudantes.forEach(a => {
+      selAyu.innerHTML += `<option value="${a.apellidos_nombres}">${a.apellidos_nombres} (${a.nro_documento})</option>`;
+    });
+    if (sal.ayudante) selAyu.value = sal.ayudante;
+
+    abrirModal('modal-tripulacion');
+  }
+
+  async function guardarTripulacionActual() {
+    const getSel = (id) => {
+      const s = document.getElementById(id);
+      const opt = s.options[s.selectedIndex];
+      return { nom: s.value || '', lic: opt ? (opt.getAttribute('data-lic') || '') : '' };
+    };
+    const c1 = getSel('man-cond1');
+    const c2 = getSel('man-cond2');
+    const c3 = getSel('man-cond3');
+    const ayu = document.getElementById('man-ayudante').value || '';
+
+    await fetch(`/api/salidas/${salidaActual}/tripulacion`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        conductor1: c1.nom, licencia1: c1.lic,
+        conductor2: c2.nom, licencia2: c2.lic,
+        conductor3: c3.nom, licencia3: c3.lic,
+        ayudante: ayu
+      })
+    });
+  }
+
+  async function guardarYVerManifiesto() {
+    await guardarTripulacionActual();
+    cerrarModales();
+    window.open(`/api/pdf/manifiesto/${salidaActual}`, '_blank');
+  }
+
+  async function guardarYVerLiquidacion() {
+    await guardarTripulacionActual();
+    const com = parseFloat(document.getElementById('man-comision').value) || 0;
+    const desc = parseFloat(document.getElementById('man-descuento').value) || 0;
+    cerrarModales();
+    window.open(`/api/pdf/liquidacion/${salidaActual}?comision_pct=${com}&descuento=${desc}`, '_blank');
+  }
+  let ultimoDocBuscado = '';
+
+  async function autoBuscarDoc(idInputDoc, idInputNombre, idEstado, forzar = false) {
+    const doc = document.getElementById(idInputDoc).value.trim();
+    const lbl = document.getElementById(idEstado);
+    if (doc.length !== 8 && doc.length !== 11) {
+      if (lbl) lbl.innerText = '';
+      return;
+    }
+    if (!forzar && doc === ultimoDocBuscado) return;
+    ultimoDocBuscado = doc;
+
+    if (lbl) lbl.innerText = ' (Consultando...)';
+    try {
+      const res = await fetch(`/api/consultar-doc/${doc}`);
+      const data = await res.json();
+      if (data.ok && data.nombre) {
+        document.getElementById(idInputNombre).value = data.nombre;
+        if (lbl) lbl.innerText = ` ✓ (${data.fuente})`;
+      } else {
+        if (lbl) lbl.innerText = ' (No encontrado - escribe manual y se guardará)';
+      }
+    } catch (e) {
+      if (lbl) lbl.innerText = '';
+    }
+  }
+
+  function verificarMenorEdad() {
+    const ed = parseInt(document.getElementById('v-edad').value);
+    const aviso = document.getElementById('aviso-menor-edad');
+    if (aviso) aviso.style.display = (!isNaN(ed) && ed < 18) ? 'block' : 'none';
+  }
+  async function filtrarSalidasEnVenta() {
+    const fechaInput = document.getElementById('venta-filtro-fecha').value;
+    let fechaFmt = '';
+    if (fechaInput) {
+      const p = fechaInput.split('-');
+      fechaFmt = `${p[2]}/${p[1]}/${p[0]}`;
+    }
+    const origen = document.getElementById('venta-filtro-origen').value;
+    const res = await fetch(`/api/salidas-filtradas?fecha=${encodeURIComponent(fechaFmt)}&origen=${encodeURIComponent(origen)}`);
+    const lista = await res.json();
+
+    const sel = document.getElementById('venta-lista-salidas');
+    sel.innerHTML = '';
+
+    if (lista.length === 0) {
+      sel.innerHTML = `<option value="">-- Sin salidas para ${fechaFmt || 'este filtro'} --</option>`;
+      document.getElementById('ruta-info').innerText = `SIN SALIDAS PROGRAMADAS (${fechaFmt || 'FILTRO'})`;
+      document.getElementById('bus-info').innerText = 'Selecciona otra fecha o crea una salida en el botón "Salidas"';
+      document.getElementById('grid-piso2').innerHTML = '';
+      document.getElementById('grid-piso1').innerHTML = '';
+      document.getElementById('tabla-pasajeros').innerHTML = '';
+      document.getElementById('cnt-libres').innerText = '0';
+      document.getElementById('cnt-vendidos').innerText = '0';
+      document.getElementById('cnt-reservados').innerText = '0';
+      return;
+    }
+
+    lista.forEach(s => {
+      sel.innerHTML += `<option value="${s.id}">${s.fecha_salida} ${s.hora_salida} | ${s.origen} -> ${s.destino} [${s.placa}]</option>`;
+    });
+
+    salidaActual = lista[0].id;
+    sel.value = salidaActual;
+    const selSup = document.getElementById('select-salida');
+    if (selSup) selSup.value = salidaActual;
+    cargarCroquis();
+  }
+
+  function seleccionarSalidaDesdeVenta() {
+    const val = document.getElementById('venta-lista-salidas').value;
+    if (!val) return;
+    salidaActual = parseInt(val);
+    const selSup = document.getElementById('select-salida');
+    if (selSup) selSup.value = salidaActual;
+    cargarCroquis();
+  }
+
+  let usuarioLogueado = null;
+
+  function aplicarPermisosRol(user) {
+    usuarioLogueado = user;
+    const esAdmin = (user.cargo === 'ADMINISTRADOR');
+
+    const selUser = document.getElementById('select-usuario-activo');
+    if (selUser) {
+      selUser.innerHTML = `<option value="${user.apellidos_nombres}">${user.apellidos_nombres} (${user.cargo})</option>`;
+      selUser.value = user.apellidos_nombres;
+      selUser.disabled = !esAdmin;
+    }
+
+    const selOf = document.getElementById('select-oficina-activa');
+    if (selOf) {
+      if (user.id_oficina_asignada) {
+        selOf.value = String(user.id_oficina_asignada);
+      }
+      selOf.disabled = !esAdmin;
+    }
+
+    const tarjetas = document.querySelectorAll('#vista-menu .menu-card');
+    if (tarjetas[1]) tarjetas[1].style.display = esAdmin ? 'block' : 'none';
+    if (tarjetas[2]) tarjetas[2].style.display = esAdmin ? 'block' : 'none';
+
+    document.querySelectorAll("button[onclick*='modal-cierre'], button[onclick*=\"mostrarVista('salidas')\"]").forEach(btn => {
+      btn.style.display = esAdmin ? '' : 'none';
+    });
+
+    if (!esAdmin) {
+      mostrarVista('venta');
+    } else {
+      sincronizarUsuariosYConductores();
+    }
+  }
+
+  async function ejecutarLogin() {
+    const usuario = document.getElementById('login-user').value.trim();
+    const clave = document.getElementById('login-pass').value.trim();
+    const err = document.getElementById('login-error');
+    err.style.display = 'none';
+
+    if (!usuario || !clave) {
+      err.innerText = 'Ingresa tu DNI/Usuario y contraseña';
+      err.style.display = 'block';
+      return;
+    }
+
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usuario, clave })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      err.innerText = data.detail || 'Credenciales incorrectas';
+      err.style.display = 'block';
+      return;
+    }
+
+    sessionStorage.setItem('xjp_user', JSON.stringify(data.usuario));
+    document.getElementById('pantalla-login').style.display = 'none';
+    aplicarPermisosRol(data.usuario);
+  }
+
+  function cerrarSesion() {
+    sessionStorage.removeItem('xjp_user');
+    document.getElementById('login-pass').value = '';
+    document.getElementById('pantalla-login').style.display = 'flex';
+  }
+
+  // Verificar si ya había sesión activa al recargar la página
+  (function verificarSesionGuardada() {
+    const saved = sessionStorage.getItem('xjp_user');
+    if (saved) {
+      const user = JSON.parse(saved);
+      document.getElementById('pantalla-login').style.display = 'none';
+      setTimeout(() => aplicarPermisosRol(user), 300);
+    }
+  })();
+
+  let asientosLibresActuales = [];
+
+  function mostrarSubPanelDetalle(cual) {
+    document.getElementById('det-sub-modificar').style.display = (cual === 'modificar') ? 'block' : 'none';
+    document.getElementById('det-sub-cambiar').style.display = (cual === 'cambiar') ? 'block' : 'none';
+    document.getElementById('det-sub-postergar').style.display = (cual === 'postergar') ? 'block' : 'none';
+  }
+
+  async function abrirModalDetalleAsiento(c) {
+    document.getElementById('det-id-comp').value = c.id_comprobante;
+    document.getElementById('det-asiento-num').value = c.asiento;
+    document.getElementById('det-piso-num').value = c.piso;
+    document.getElementById('det-titulo').innerText = `ASIENTO ${c.asiento} (PISO ${c.piso}) — ${c.estado}`;
+
+    document.getElementById('det-linea-pax').innerText = `DNI: ${c.dni || '-'} - ${c.pasajero || ''}   Edad: ${c.edad || '-'}`;
+    document.getElementById('det-linea-cel').innerText = `Nro Celular: ${c.celular || '-'}`;
+    document.getElementById('det-linea-cpe').innerText = `CPE: ${c.serie_nro || ''} [${c.forma_pago}   Importe: S/ ${(c.importe || 0).toFixed(2)}]`;
+    document.getElementById('det-linea-dest').innerText = `Destino: ${c.destino || ''}`;
+    document.getElementById('det-linea-pie').innerText = `VENDIDO POR: ${c.vendedor || ''}   FECHA-HORA: ${c.fecha_registro || ''}   OFICINA: ${c.oficina || ''}`;
+
+    document.getElementById('det-dni').value = c.dni || '';
+    document.getElementById('det-nombre').value = c.pasajero || '';
+    document.getElementById('det-edad').value = c.edad || '';
+    document.getElementById('det-celular').value = c.celular || '';
+    document.getElementById('det-destino').value = c.destino || '';
+    document.getElementById('det-pago').value = c.forma_pago || 'EFECTIVO';
+    document.getElementById('det-importe').value = c.importe || 0;
+
+    mostrarSubPanelDetalle('ninguno');
+    abrirModal('modal-detalle-asiento');
+
+    // Cargar asientos libres del bus actual y salidas disponibles para postergar
+    const [croqRes, salRes] = await Promise.all([
+      fetch(`/api/salidas/${salidaActual}/croquis`),
+      fetch('/api/salidas-filtradas')
+    ]);
+    const croq = await croqRes.json();
+    const sals = await salRes.json();
+
+    const selAs = document.getElementById('det-nuevo-asiento');
+    selAs.innerHTML = '';
+    (croq.asientos || []).filter(a => a.estado === 'LIBRE').forEach(a => {
+      selAs.innerHTML += `<option value="${a.asiento}" data-piso="${a.piso}">Asiento ${a.asiento} (Piso ${a.piso})</option>`;
+    });
+
+    const selSal = document.getElementById('det-nueva-salida');
+    selSal.innerHTML = '';
+    sals.forEach(s => {
+      selSal.innerHTML += `<option value="${s.id}">${s.fecha_salida} ${s.hora_salida} | ${s.origen} -> ${s.destino} [${s.placa}]</option>`;
+    });
+    cargarLibresNuevaSalida();
+  }
+
+  async function cargarLibresNuevaSalida() {
+    const idSal = document.getElementById('det-nueva-salida').value;
+    if (!idSal) return;
+    const res = await fetch(`/api/salidas/${idSal}/croquis`);
+    const data = await res.json();
+    const sel = document.getElementById('det-asiento-postergar');
+    sel.innerHTML = '';
+    (data.asientos || []).filter(a => a.estado === 'LIBRE').forEach(a => {
+      sel.innerHTML += `<option value="${a.asiento}">Asiento ${a.asiento} (Piso ${a.piso})</option>`;
+    });
+  }
+
+  function imprimirCopiaDesdeDetalle() {
+    const idComp = document.getElementById('det-id-comp').value;
+    window.open(`/api/pdf/ticket/${idComp}`, '_blank');
+  }
+
+  async function guardarCambiosAsiento() {
+    const idComp = document.getElementById('det-id-comp').value;
+    const payload = {
+      doc_cliente: document.getElementById('det-dni').value.trim(),
+      nombre_cliente: document.getElementById('det-nombre').value.trim(),
+      edad: document.getElementById('det-edad').value.trim(),
+      celular: document.getElementById('det-celular').value.trim(),
+      destino_final: document.getElementById('det-destino').value.trim(),
+      forma_pago: document.getElementById('det-pago').value,
+      importe: parseFloat(document.getElementById('det-importe').value) || 0
+    };
+    const res = await fetch(`/api/pasajes/${idComp}/modificar`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (res.ok) { cerrarModales(); cargarCroquis(); }
+  }
+
+  async function ejecutarCambioAsiento() {
+    const idComp = document.getElementById('det-id-comp').value;
+    const sel = document.getElementById('det-nuevo-asiento');
+    const nuevo_asiento = parseInt(sel.value);
+    const nuevo_piso = parseInt(sel.options[sel.selectedIndex].getAttribute('data-piso')) || 1;
+    const res = await fetch(`/api/pasajes/${idComp}/cambiar-asiento`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nuevo_asiento, nuevo_piso })
+    });
+    const r = await res.json();
+    if (!res.ok) { alert(r.detail); return; }
+    cerrarModales(); cargarCroquis();
+  }
+
+  async function ejecutarPostergacion(indefinida) {
+    const idComp = document.getElementById('det-id-comp').value;
+    if (indefinida && !confirm('¿Dejar este boleto en POSTERGACIÓN INDEFINIDA y liberar el asiento?')) return;
+    const payload = indefinida
+      ? { indefinida: true }
+      : {
+          indefinida: false,
+          id_nueva_salida: parseInt(document.getElementById('det-nueva-salida').value),
+          nuevo_asiento: parseInt(document.getElementById('det-asiento-postergar').value)
+        };
+    const res = await fetch(`/api/pasajes/${idComp}/postergar`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const r = await res.json();
+    if (!res.ok) { alert(r.detail); return; }
+    cerrarModales(); cargarCroquis();
+  }
+
+  async function anularDesdeModalDetalle() {
+    const idComp = document.getElementById('det-id-comp').value;
+    cerrarModales();
+    await anularVenta(idComp);
+  }
+
+  async function cargarEncomiendas() {
+    const q = document.getElementById('enc-buscar') ? document.getElementById('enc-buscar').value : '';
+    const fecha = document.getElementById('enc-filtro-fecha') ? document.getElementById('enc-filtro-fecha').value : '';
+    const res = await fetch(`/api/encomiendas?q=${encodeURIComponent(q)}&fecha=${encodeURIComponent(fecha)}`);
+    const lista = await res.json();
+
+    const tbody = document.getElementById('tabla-encomiendas');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    lista.forEach(e => {
+      const serieNro = `${e.serie}-${String(e.numero).padStart(8, '0')}`;
+      const entregado = (e.estado_entrega === 'ENTREGADO');
+      const esContra = (e.forma_pago === 'CONTRAENTREGA');
+
+      const badgeEstado = entregado
+        ? `<span style="background:#2d6a4f; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px;">ENTREGADO (${e.fecha_entrega || ''})</span>`
+        : `<span style="background:#f4a261; color:#111; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">PENDIENTE RECOJO</span>`;
+
+      const badgePago = esContra && !entregado
+        ? `<span style="background:#d62828; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">POR COBRAR EN DESTINO</span>`
+        : `<b>${e.forma_pago}</b>`;
+
+      tbody.innerHTML += `
+        <tr>
+          <td style="font-size:11px;">${e.fecha_registro || ''}<br>${badgeEstado}</td>
+          <td><b>${serieNro}</b><br><span style="font-size:10px; color:#555;">${e.oficina_nombre || ''}</span></td>
+          <td><b>${e.nombre_cliente}</b><br><span style="font-size:11px;">Doc: ${e.doc_cliente}</span></td>
+          <td><b>${e.consignado || ''}</b></td>
+          <td><b>${e.destino_final}</b> — ${e.descripcion || ''}</td>
+          <td>${badgePago}</td>
+          <td><b>S/ ${Number(e.importe).toFixed(2)}</b></td>
+          <td style="text-align:center; white-space:nowrap;">
+            ${!entregado ? `<button class="btn btn-warn" style="padding:4px 8px;" onclick="entregarEncomienda(${e.id}, ${esContra}, ${Number(e.importe)})">${esContra ? 'Cobrar y Entregar' : 'Entregar'}</button>` : ''}
+            <button class="btn btn-primary" style="padding:4px 8px;" onclick="window.open('/api/pdf/ticket/${e.id}', '_blank')">Copia</button>
+            <button class="btn btn-danger" style="padding:4px 8px;" onclick="anularEncomienda(${e.id})">X</button>
+          </td>
+        </tr>`;
+    });
+  }
+
+  async function entregarEncomienda(idComp, esContra = false, importe = 0) {
+    let forma_pago_cobro = '';
+    if (esContra) {
+      const medio = prompt(`ENCOMIENDA CONTRAENTREGA — COBRAR S/ ${importe.toFixed(2)}\nEscriba el medio de pago recibido (EFECTIVO, YAPE o PLIN):`, 'EFECTIVO');
+      if (medio === null) return;
+      forma_pago_cobro = medio.trim().toUpperCase() || 'EFECTIVO';
+    }
+
+    const clave = prompt('Ingrese la CLAVE DE SEGURIDAD (4 dígitos) del consignado para entregar:');
+    if (clave === null) return;
+
+    const res = await fetch(`/api/encomiendas/${idComp}/entregar`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clave, forma_pago_cobro })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.detail || 'Clave incorrecta');
+      return;
+    }
+    alert(esContra ? `Cobrado S/ ${importe.toFixed(2)} (${forma_pago_cobro}) y entregado correctamente.` : 'Encomienda entregada correctamente.');
+    cargarEncomiendas();
+  }
+
+  async function anularEncomienda(idComp) {
+    if (!confirm('¿Seguro de anular esta guía de encomienda?')) return;
+    const res = await fetch(`/api/comprobante/${idComp}`, { method: 'DELETE' });
+    if (res.ok) cargarEncomiendas();
+  }
+
+  cargarCatalogos();
+</script>
+</body>
+</html>
