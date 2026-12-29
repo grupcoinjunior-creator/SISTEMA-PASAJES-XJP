@@ -19,6 +19,7 @@ class CursorPuente:
         self.cur = cur
         self.es_pg = es_pg
         self.lastrowid = None
+        self._vacio = False
 
     def _adaptar_sql(self, sql: str) -> str:
         if not self.es_pg:
@@ -43,8 +44,10 @@ class CursorPuente:
         return s
 
     def execute(self, sql: str, params=()):
+        self._vacio = False
         sql_final = self._adaptar_sql(sql)
         if not sql_final:
+            self._vacio = True
             return self
         if self.es_pg and sql_final.lstrip().upper().startswith("INSERT") and "RETURNING" not in sql_final.upper() and "ON CONFLICT DO NOTHING" not in sql_final.upper():
             try:
@@ -66,12 +69,16 @@ class CursorPuente:
         return self
 
     def fetchone(self):
+        if self._vacio:
+            return None
         r = self.cur.fetchone()
         if r is None:
             return None
         return FilaHibrida(r) if self.es_pg else r
 
     def fetchall(self):
+        if self._vacio:
+            return []
         rows = self.cur.fetchall()
         return [FilaHibrida(r) for r in rows] if self.es_pg else rows
 
