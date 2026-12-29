@@ -20,7 +20,9 @@ class CursorPuente:
         s = sql.strip()
         if s.upper().startswith("PRAGMA"):
             return ""
-        s = s.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+        s = re.sub(r"INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT", "SERIAL PRIMARY KEY", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bAUTOINCREMENT\b", "", s, flags=re.IGNORECASE)
+        s = re.sub(r"\bDATETIME\b", "TIMESTAMP", s, flags=re.IGNORECASE)
         s = re.sub(r"INSERT\s+OR\s+IGNORE\s+INTO", "INSERT INTO", s, flags=re.IGNORECASE)
         if "INSERT OR IGNORE" in sql.upper() and "ON CONFLICT" not in s.upper():
             s = s.rstrip(";") + " ON CONFLICT DO NOTHING"
@@ -40,13 +42,15 @@ class CursorPuente:
             return self
         if self.es_pg and sql_final.lstrip().upper().startswith("INSERT") and "RETURNING" not in sql_final.upper() and "ON CONFLICT DO NOTHING" not in sql_final.upper():
             try:
+                self.cur.execute("SAVEPOINT sp_ins")
                 self.cur.execute(sql_final.rstrip(";") + " RETURNING id", params)
                 row = self.cur.fetchone()
                 if row and "id" in row:
                     self.lastrowid = row["id"]
+                self.cur.execute("RELEASE SAVEPOINT sp_ins")
                 return self
             except Exception:
-                self.cur.connection.rollback()
+                self.cur.execute("ROLLBACK TO SAVEPOINT sp_ins")
         self.cur.execute(sql_final, params)
         return self
 
