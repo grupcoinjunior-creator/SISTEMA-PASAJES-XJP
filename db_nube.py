@@ -99,6 +99,10 @@ class ConexionPuente:
         c = self.cursor()
         return c.execute(sql, params)
 
+    def executemany(self, sql: str, seq_params):
+        c = self.cursor()
+        return c.executemany(sql, seq_params)
+
     def commit(self):
         self.conn.commit()
 
