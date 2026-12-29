@@ -60,6 +60,11 @@ class CursorPuente:
         self.cur.execute(sql_final, params)
         return self
 
+    def executemany(self, sql: str, seq_params):
+        for params in seq_params:
+            self.execute(sql, params)
+        return self
+
     def fetchone(self):
         r = self.cur.fetchone()
         if r is None:
