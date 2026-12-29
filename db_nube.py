@@ -8,6 +8,12 @@ if DATABASE_URL:
     import psycopg2
     from psycopg2.extras import RealDictCursor
 
+class FilaHibrida(dict):
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return list(self.values())[key]
+        return super().__getitem__(key)
+
 class CursorPuente:
     def __init__(self, cur, es_pg=False):
         self.cur = cur
@@ -55,10 +61,14 @@ class CursorPuente:
         return self
 
     def fetchone(self):
-        return self.cur.fetchone()
+        r = self.cur.fetchone()
+        if r is None:
+            return None
+        return FilaHibrida(r) if self.es_pg else r
 
     def fetchall(self):
-        return self.cur.fetchall()
+        rows = self.cur.fetchall()
+        return [FilaHibrida(r) for r in rows] if self.es_pg else rows
 
 class ConexionPuente:
     def __init__(self):
