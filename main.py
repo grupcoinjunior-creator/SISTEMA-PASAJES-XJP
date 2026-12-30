@@ -805,9 +805,9 @@ def pdf_manifiesto(id_salida: int):
     ruc_emp = emp["ruc"] if emp else "20601959535"
     dir_emp = emp["direccion"] if emp else "JR. SAN FAUSTO 800 - PILLCO MARCA - HUÁNUCO"
 
-    pax_por_asiento = {r["asiento"]: dict(r) for r in pax_rows}
-    capacidad = s["capacidad"] or 60
-    total_importe = sum(r["importe"] for r in pax_rows if r["forma_pago"] != "RESERVA")
+    pax_por_asiento = {int(r["asiento"]): dict(r) for r in pax_rows if r.get("asiento") is not None}
+    capacidad = int(s["capacidad"] or 60)
+    total_importe = sum(float(r["importe"] or 0) for r in pax_rows if r.get("forma_pago") != "RESERVA")
 
     buf = io.BytesIO()
     p = canvas.Canvas(buf, pagesize=A4)
