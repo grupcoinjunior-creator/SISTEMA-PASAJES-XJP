@@ -2343,9 +2343,11 @@ async function cargarReporteVentasUsuario() {
       const modal = selDestino.closest('div[style*="position"]') || selDestino.parentElement?.parentElement;
       const match = selDestino.options[selDestino.selectedIndex]?.text.match(/S\/\s*(\d+(\.\d+)?)/);
       const minPrecio = match ? parseFloat(match[1]) : 0;
-      const inpImporte = modal ? Array.from(modal.querySelectorAll('input')).find(i =>
-        i.type === 'number' || (i.previousElementSibling && i.previousElementSibling.textContent.includes('Importe'))
-      ) : null;
+      const inputsModal = modal ? Array.from(modal.querySelectorAll('input')) : [];
+      const inpImporte = inputsModal.find(i =>
+        (i.id && i.id.toLowerCase().includes('importe')) ||
+        (i.previousElementSibling && i.previousElementSibling.textContent.toLowerCase().includes('importe'))
+      ) || inputsModal.filter(i => i.type === 'number').pop();
 
       if (inpImporte && minPrecio > 0) {
         inpImporte.min = minPrecio;
