@@ -1700,7 +1700,7 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
 
     cond_fecha = ""
     if fecha.strip():
-        cond_fecha = " AND c.fecha_registro LIKE ?"
+        cond_fecha = " AND CAST(c.fecha_registro AS TEXT) LIKE ?"
         params_base.append(f"{fecha.strip()}%")
 
     # 1. Pasajes agrupados por Bus/Unidad y Salida (excluye RESERVA y POSTERGADO)
