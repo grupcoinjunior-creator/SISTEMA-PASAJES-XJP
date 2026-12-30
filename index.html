@@ -1050,8 +1050,11 @@
   }
 
 async function anularVenta(idComp) {
-  const selUsr = document.querySelector('select[id*="usuario"], #sel-usuario, #usuario');
-  const usuario = selUsr ? selUsr.value : '';
+  const selects = Array.from(document.querySelectorAll('select'));
+  const selUsr = selects.find(s => s.options[s.selectedIndex]?.text.includes('(')) || selects[1];
+  const rawUsr = selUsr ? (selUsr.options[selUsr.selectedIndex]?.text || selUsr.value) : '';
+  const usuario = rawUsr.split('(')[0].trim();
+
   if (!confirm('¿Liberar este asiento y anular el comprobante?')) return;
   const res = await fetch(`/api/comprobantes/${idComp}?usuario=${encodeURIComponent(usuario)}`, { method: 'DELETE' });
   if (!res.ok) {
@@ -2038,8 +2041,10 @@ async function anularVenta(idComp) {
 
 async function ejecutarPostergacion(indefinida) {
   const idComp = document.getElementById('det-id-comp').value;
-  const selUsr = document.querySelector('select[id*="usuario"], #sel-usuario, #usuario');
-  const usuario = selUsr ? selUsr.value : '';
+  const selects = Array.from(document.querySelectorAll('select'));
+  const selUsr = selects.find(s => s.options[s.selectedIndex]?.text.includes('(')) || selects[1];
+  const rawUsr = selUsr ? (selUsr.options[selUsr.selectedIndex]?.text || selUsr.value) : '';
+  const usuario = rawUsr.split('(')[0].trim();
   if (indefinida && !confirm('¿Dejar este boleto en POSTERGACIÓN INDEFINIDA y liberar el asiento?')) return;
   const payload = indefinida
     ? { indefinida: true, usuario }
@@ -2136,6 +2141,34 @@ async function ejecutarPostergacion(indefinida) {
   }
 
   cargarCatalogos();
+function actualizarPermisosAdmin() {
+  const selects = Array.from(document.querySelectorAll('select'));
+  const selUsr = selects.find(s => s.options[s.selectedIndex]?.text.includes('(')) || selects[1];
+  if (!selUsr) return;
+  const textoUsr = (selUsr.options[selUsr.selectedIndex]?.text || selUsr.value || '').toUpperCase();
+  const esAdmin = textoUsr.includes('ADMINISTRADOR');
+
+  document.querySelectorAll('button').forEach(btn => {
+    const txt = btn.textContent.trim().toUpperCase();
+    const onclick = btn.getAttribute('onclick') || '';
+    if (
+      txt === 'POSTERGAR' ||
+      txt === 'POSTERGACIÓN INDEFINIDA' ||
+      txt === 'ANULAR ASIENTO' ||
+      onclick.includes('anularVenta') ||
+      onclick.includes('anularDesdeModalDetalle') ||
+      onclick.includes('ejecutarPostergacion')
+    ) {
+      btn.style.display = esAdmin ? '' : 'none';
+    }
+  });
+}
+
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.tagName === 'SELECT') actualizarPermisosAdmin();
+});
+setInterval(actualizarPermisosAdmin, 800);
+
 </script>
 </body>
 </html>
