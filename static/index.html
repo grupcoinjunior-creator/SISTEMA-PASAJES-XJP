@@ -2180,5 +2180,133 @@ function obtenerUsuarioActivo() {
 }
 
 </script>
+<div id="modal-reporte-usuario" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; width:92%; max-width:950px; max-height:88vh; overflow:auto; border-radius:10px; padding:18px; font-family:Arial,sans-serif;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1b4332; padding-bottom:8px; margin-bottom:12px;">
+      <h3 style="margin:0; color:#1b4332;">📊 LIQUIDACIÓN DE VENTAS POR UNIDAD Y ENCOMIENDAS</h3>
+      <button onclick="document.getElementById('modal-reporte-usuario').style.display='none'" style="background:#d62828; color:#fff; border:none; padding:6px 12px; border-radius:5px; cursor:pointer; font-weight:bold;">CERRAR</button>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:14px; background:#f1f5f9; padding:10px; border-radius:6px;">
+      <div>
+        <label style="font-size:12px; font-weight:bold; display:block;">FECHA (opcional):</label>
+        <input type="date" id="rep-usr-fecha" style="padding:6px; border:1px solid #cbd5e1; border-radius:4px;">
+      </div>
+      <div id="box-rep-vendedor" style="display:none;">
+        <label style="font-size:12px; font-weight:bold; display:block;">VENDEDOR (Solo Admin):</label>
+        <select id="rep-usr-vendedor" style="padding:6px; border:1px solid #cbd5e1; border-radius:4px; min-width:240px;">
+          <option value="">-- TODOS LOS VENDEDORES --</option>
+        </select>
+      </div>
+      <button onclick="cargarReporteVentasUsuario()" style="background:#1b4332; color:#fff; border:none; padding:7px 16px; border-radius:5px; cursor:pointer; font-weight:bold;">CONSULTAR</button>
+      <div id="rep-usr-badge" style="margin-left:auto; font-weight:bold; color:#0f172a; font-size:13px;"></div>
+    </div>
+
+    <h4 style="margin:8px 0 6px; color:#1e3a8a;">🚌 PASAJES VENDIDOS POR UNIDAD / BUS</h4>
+    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:16px;">
+      <thead>
+        <tr style="background:#1e3a8a; color:#fff; text-align:left;">
+          <th style="padding:6px;">Unidad / Bus</th>
+          <th style="padding:6px;">Viaje / Salida</th>
+          <th style="padding:6px;">Vendedor</th>
+          <th style="padding:6px; text-align:center;">Cant.</th>
+          <th style="padding:6px; text-align:right;">Efectivo</th>
+          <th style="padding:6px; text-align:right;">Yape/Otros</th>
+          <th style="padding:6px; text-align:right;">Total S/</th>
+        </tr>
+      </thead>
+      <tbody id="tb-rep-pasajes"></tbody>
+    </table>
+
+    <h4 style="margin:8px 0 6px; color:#b45309;">📦 ENCOMIENDAS REALIZADAS POR UNIDAD</h4>
+    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:16px;">
+      <thead>
+        <tr style="background:#b45309; color:#fff; text-align:left;">
+          <th style="padding:6px;">Unidad / Bus</th>
+          <th style="padding:6px;">Vendedor</th>
+          <th style="padding:6px; text-align:center;">Cant.</th>
+          <th style="padding:6px; text-align:right;">Efectivo</th>
+          <th style="padding:6px; text-align:right;">Contraentrega</th>
+          <th style="padding:6px; text-align:right;">Yape/Otros</th>
+          <th style="padding:6px; text-align:right;">Total S/</th>
+        </tr>
+      </thead>
+      <tbody id="tb-rep-encomiendas"></tbody>
+    </table>
+
+    <div id="rep-usr-totales" style="background:#ecfdf5; border:2px solid #059669; padding:12px; border-radius:6px; display:flex; justify-content:space-around; font-size:14px; font-weight:bold; color:#064e3b;"></div>
+  </div>
+</div>
+
+<script>
+(function insertarBotonMisVentas() {
+  const btnMenu = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().toUpperCase() === 'MENÚ');
+  if (btnMenu && !document.getElementById('btn-abrir-mis-ventas')) {
+    const btn = document.createElement('button');
+    btn.id = 'btn-abrir-mis-ventas';
+    btn.textContent = '📊 MIS VENTAS';
+    btn.style.cssText = 'background:#0284c7; color:#fff; border:none; padding:8px 12px; border-radius:5px; font-weight:bold; cursor:pointer; margin-left:6px;';
+    btn.onclick = () => {
+      document.getElementById('rep-usr-fecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('modal-reporte-usuario').style.display = 'flex';
+      cargarReporteVentasUsuario();
+    };
+    btnMenu.parentNode.insertBefore(btn, btnMenu.nextSibling);
+  }
+})();
+
+async function cargarReporteVentasUsuario() {
+  const { nombre: usuarioActual, esAdmin } = obtenerUsuarioActivo();
+  const fecha = document.getElementById('rep-usr-fecha').value || '';
+  const selVend = document.getElementById('rep-usr-vendedor');
+  const filtroVend = esAdmin ? (selVend.value || '') : usuarioActual;
+
+  const url = `/api/reportes/ventas-usuario?usuario_actual=${encodeURIComponent(usuarioActual)}&filtro_vendedor=${encodeURIComponent(filtroVend)}&fecha=${encodeURIComponent(fecha)}`;
+  const res = await fetch(url);
+  const data = await res.json();
+
+  document.getElementById('box-rep-vendedor').style.display = data.es_admin ? 'block' : 'none';
+  if (data.es_admin && selVend.options.length <= 1 && data.vendedores) {
+    data.vendedores.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v; opt.textContent = v;
+      selVend.appendChild(opt);
+    });
+  }
+  document.getElementById('rep-usr-badge').textContent = `Mostrando: ${data.vendedor_mostrado}`;
+
+  const tbP = document.getElementById('tb-rep-pasajes');
+  tbP.innerHTML = data.pasajes_bus.length
+    ? data.pasajes_bus.map(r => `<tr style="border-bottom:1px solid #e2e8f0;">
+        <td style="padding:6px; font-weight:bold;">${r.unidad}</td>
+        <td style="padding:6px;">${r.viaje}</td>
+        <td style="padding:6px;">${r.vendedor}</td>
+        <td style="padding:6px; text-align:center;">${r.cantidad}</td>
+        <td style="padding:6px; text-align:right;">S/ ${Number(r.efectivo).toFixed(2)}</td>
+        <td style="padding:6px; text-align:right;">S/ ${Number(r.digital_otros).toFixed(2)}</td>
+        <td style="padding:6px; text-align:right; font-weight:bold;">S/ ${Number(r.total).toFixed(2)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" style="padding:10px; text-align:center; color:#64748b;">Sin ventas de pasajes registradas</td></tr>';
+
+  const tbE = document.getElementById('tb-rep-encomiendas');
+  tbE.innerHTML = data.encomiendas.length
+    ? data.encomiendas.map(r => `<tr style="border-bottom:1px solid #e2e8f0;">
+        <td style="padding:6px; font-weight:bold;">${r.unidad}</td>
+        <td style="padding:6px;">${r.vendedor}</td>
+        <td style="padding:6px; text-align:center;">${r.cantidad}</td>
+        <td style="padding:6px; text-align:right;">S/ ${Number(r.efectivo).toFixed(2)}</td>
+        <td style="padding:6px; text-align:right;">S/ ${Number(r.contraentrega).toFixed(2)}</td>
+        <td style="padding:6px; text-align:right;">S/ ${Number(r.digital_otros).toFixed(2)}</td>
+        <td style="padding:6px; text-align:right; font-weight:bold;">S/ ${Number(r.total).toFixed(2)}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" style="padding:10px; text-align:center; color:#64748b;">Sin encomiendas registradas</td></tr>';
+
+  document.getElementById('rep-usr-totales').innerHTML = `
+    <span>🚌 Total Pasajes: S/ ${Number(data.totales.pasajes).toFixed(2)}</span>
+    <span>📦 Total Encomiendas: S/ ${Number(data.totales.encomiendas).toFixed(2)}</span>
+    <span>💰 TOTAL GENERAL: S/ ${Number(data.totales.general).toFixed(2)}</span>
+  `;
+}
+</script>
 </body>
 </html>
