@@ -2136,9 +2136,11 @@ async function ejecutarPostergacion(indefinida) {
   cargarCatalogos();
 function actualizarPermisosAdmin() {
   const { esAdmin } = obtenerUsuarioActivo();
-  document.querySelectorAll('button').forEach(btn => {
-    const txt = btn.textContent.trim().toUpperCase();
-    const onclick = btn.getAttribute('onclick') || '';
+
+  // 1. Oculta botones del modal y cualquier botón/enlace con texto de anular o postergar
+  document.querySelectorAll('button, a, input[type="button"]').forEach(el => {
+    const txt = (el.textContent || el.value || '').trim().toUpperCase();
+    const onclick = el.getAttribute('onclick') || '';
     if (
       txt === 'POSTERGAR' ||
       txt === 'POSTERGACIÓN INDEFINIDA' ||
@@ -2147,7 +2149,15 @@ function actualizarPermisosAdmin() {
       onclick.includes('anularDesdeModalDetalle') ||
       onclick.includes('ejecutarPostergacion')
     ) {
-      btn.style.display = esAdmin ? '' : 'none';
+      el.style.display = esAdmin ? '' : 'none';
+    }
+  });
+
+  // 2. Oculta los botones rojos 'X' de la tabla derecha de pasajeros vendidos
+  document.querySelectorAll('table button, table a').forEach(el => {
+    const txt = (el.textContent || '').trim().toUpperCase();
+    if (txt === 'X' || txt === '✕' || txt === '✖') {
+      el.style.display = esAdmin ? '' : 'none';
     }
   });
 }
