@@ -1700,8 +1700,8 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
 
         cond_fecha = ""
         if fecha.strip():
-            cond_fecha = " AND c.fecha_registro LIKE ?"
-            params_base.append(f"{fecha.strip()}%")
+            cond_fecha = " AND SUBSTR(CAST(c.fecha_registro AS TEXT), 1, 10) = ?"
+            params_base.append(fecha.strip()[:10])
 
         params_tuple = tuple(params_base)
 
@@ -1734,8 +1734,8 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
                 COALESCE(c.usuario_venta, 'SIN USUARIO') AS vendedor,
                 COUNT(*) AS cantidad,
                 COALESCE(SUM(CASE WHEN c.forma_pago = 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS efectivo,
-                COALESCE(SUM(CASE WHEN c.forma_pago LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS contraentrega,
-                COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' AND c.forma_pago NOT LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS digital_otros,
+                COALESCE(SUM(CASE WHEN SUBSTR(c.forma_pago, 1, 13) = 'CONTRAENTREGA' THEN c.importe ELSE 0 END), 0) AS contraentrega,
+                COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' AND SUBSTR(c.forma_pago, 1, 13) != 'CONTRAENTREGA' THEN c.importe ELSE 0 END), 0) AS digital_otros,
                 COALESCE(SUM(c.importe), 0) AS total
             FROM comprobante c
             LEFT JOIN salida s ON c.id_salida = s.id
