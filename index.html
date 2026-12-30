@@ -1049,11 +1049,18 @@
     window.open(`/api/pdf/ticket/${r.id_comprobante}`, '_blank');
   }
 
-  async function anularVenta(idComp) {
-    if (!confirm('¿Liberar este asiento y anular el comprobante?')) return;
-    await fetch(`/api/comprobantes/${idComp}`, { method: 'DELETE' });
-    cargarCroquis();
+async function anularVenta(idComp) {
+  const selUsr = document.querySelector('select[id*="usuario"], #sel-usuario, #usuario');
+  const usuario = selUsr ? selUsr.value : '';
+  if (!confirm('¿Liberar este asiento y anular el comprobante?')) return;
+  const res = await fetch(`/api/comprobantes/${idComp}?usuario=${encodeURIComponent(usuario)}`, { method: 'DELETE' });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    alert(err.detail || 'Solo el ADMINISTRADOR puede anular ventas.');
+    return;
   }
+  cargarCroquis();
+}
 
   async function crearSalida() {
     const res = await fetch('/api/salidas', {
@@ -2029,23 +2036,28 @@
     cerrarModales(); cargarCroquis();
   }
 
-  async function ejecutarPostergacion(indefinida) {
-    const idComp = document.getElementById('det-id-comp').value;
-    if (indefinida && !confirm('¿Dejar este boleto en POSTERGACIÓN INDEFINIDA y liberar el asiento?')) return;
-    const payload = indefinida
-      ? { indefinida: true }
-      : {
-          indefinida: false,
-          id_nueva_salida: parseInt(document.getElementById('det-nueva-salida').value),
-          nuevo_asiento: parseInt(document.getElementById('det-asiento-postergar').value)
-        };
-    const res = await fetch(`/api/pasajes/${idComp}/postergar`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-    });
-    const r = await res.json();
-    if (!res.ok) { alert(r.detail); return; }
-    cerrarModales(); cargarCroquis();
-  }
+async function ejecutarPostergacion(indefinida) {
+  const idComp = document.getElementById('det-id-comp').value;
+  const selUsr = document.querySelector('select[id*="usuario"], #sel-usuario, #usuario');
+  const usuario = selUsr ? selUsr.value : '';
+  if (indefinida && !confirm('¿Dejar este boleto en POSTERGACIÓN INDEFINIDA y liberar el asiento?')) return;
+  const payload = indefinida
+    ? { indefinida: true, usuario }
+    : {
+        indefinida: false,
+        id_nueva_salida: parseInt(document.getElementById('det-nueva-salida').value),
+        nuevo_asiento: parseInt(document.getElementById('det-asiento-postergar').value),
+        usuario
+      };
+  const res = await fetch(`/api/pasajes/${idComp}/postergar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const r = await res.json().catch(() => ({}));
+  if (!res.ok) { alert(r.detail || 'Solo el ADMINISTRADOR puede postergar pasajes.'); return; }
+  cerrarModales(); cargarCroquis();
+}
 
   async function anularDesdeModalDetalle() {
     const idComp = document.getElementById('det-id-comp').value;

@@ -23,6 +23,19 @@ DB_NAME = "xjp_transporte.db"
 def get_db():
     return conectar_bd()
 
+def verificar_administrador(usuario: str):
+    conn = get_db()
+    row = conn.execute(
+        "SELECT cargo FROM personal WHERE apellidos_nombres = ? AND activo = 1",
+        (usuario.strip().upper(),),
+    ).fetchone()
+    conn.close()
+    if not row or row["cargo"] != "ADMINISTRADOR":
+        raise HTTPException(
+            status_code=403,
+            detail="Solo el ADMINISTRADOR puede anular o postergar pasajes.",
+        )
+
 def init_db():
     conn = get_db()
     cur = conn.cursor()
@@ -394,7 +407,8 @@ def vender_encomienda(data: VentaEncomienda):
     return {"ok": True, "id_comprobante": id_comp, "comprobante": f"{serie}-{ultimo:08d}"}
 
 @app.delete("/api/comprobantes/{id_comp}")
-def anular_comprobante(id_comp: int):
+def anular_comprobante(id_comp: int, usuario: str = ""):
+    verificar_administrador(usuario)
     conn = get_db()
     conn.execute("DELETE FROM comprobante WHERE id = ?", (id_comp,))
     conn.commit()
@@ -1525,6 +1539,7 @@ class PostergarDatos(BaseModel):
     id_nueva_salida: Optional[int] = None
     nuevo_asiento: Optional[int] = None
     indefinida: bool = False
+    usuario: str = ""
 
 @app.put("/api/pasajes/{id_comp}/modificar")
 def modificar_pasaje(id_comp: int, data: EditarPasajeDatos):
@@ -1564,6 +1579,7 @@ def cambiar_asiento_pasaje(id_comp: int, data: CambiarAsientoDatos):
 
 @app.post("/api/pasajes/{id_comp}/postergar")
 def postergar_pasaje(id_comp: int, data: PostergarDatos):
+    verificar_administrador(data.usuario)
     conn = get_db()
     if data.indefinida:
         conn.execute("UPDATE comprobante SET id_salida = 0, asiento = 0, forma_pago = 'POSTERGADO' WHERE id = ?", (id_comp,))
