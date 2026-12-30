@@ -1703,6 +1703,8 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
             cond_fecha = " AND c.fecha_registro LIKE ?"
             params_base.append(f"{fecha.strip()}%")
 
+        params_tuple = tuple(params_base)
+
         # 1. Pasajes agrupados por Bus/Unidad y Salida
         sql_pasajes = f"""
             SELECT
@@ -1723,7 +1725,7 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
             GROUP BY b.flota, b.placa, s.origen, s.destino, s.fecha_salida, s.hora_salida, c.usuario_venta
             ORDER BY b.flota, b.placa, s.fecha_salida, s.hora_salida
         """
-        pasajes_bus = [dict(r) for r in conn.execute(sql_pasajes, params_base).fetchall()]
+        pasajes_bus = [dict(r) for r in conn.execute(sql_pasajes, params_tuple).fetchall()]
 
         # 2. Encomiendas agrupadas por Bus/Unidad y Vendedor
         sql_enc = f"""
@@ -1744,7 +1746,7 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
             GROUP BY b.flota, b.placa, c.usuario_venta
             ORDER BY b.flota, b.placa
         """
-        encomiendas = [dict(r) for r in conn.execute(sql_enc, params_base).fetchall()]
+        encomiendas = [dict(r) for r in conn.execute(sql_enc, params_tuple).fetchall()]
 
         vendedores = []
         if es_admin:
