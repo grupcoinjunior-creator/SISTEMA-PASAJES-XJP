@@ -1689,7 +1689,6 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
     ).fetchone()
     es_admin = bool(row_usr and str(row_usr["cargo"] or "").strip().upper() == "ADMINISTRADOR")
 
-    # Si NO es administrador, siempre fuerza el filtro a su propio usuario
     vendedor_objetivo = filtro_vendedor.split("(")[0].strip().upper() if es_admin else usr_limpio
 
     params_base = []
@@ -1703,12 +1702,12 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
         cond_fecha = " AND CAST(c.fecha_registro AS TEXT) LIKE ?"
         params_base.append(f"{fecha.strip()}%")
 
-    # 1. Pasajes agrupados por Bus/Unidad y Salida (excluye RESERVA y POSTERGADO)
+    # 1. Pasajes agrupados por Bus/Unidad y Salida
     sql_pasajes = f"""
         SELECT
             COALESCE(b.flota || ' - ' || b.placa, 'SIN UNIDAD') AS unidad,
             COALESCE(s.origen || ' -> ' || s.destino || ' (' || s.fecha_salida || ' ' || s.hora_salida || ')', 'SIN SALIDA') AS viaje,
-            c.usuario_venta AS vendedor,
+            COALESCE(c.usuario_venta, 'SIN USUARIO') AS vendedor,
             COUNT(*) AS cantidad,
             COALESCE(SUM(CASE WHEN c.forma_pago = 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS efectivo,
             COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS digital_otros,
@@ -1720,8 +1719,8 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
           AND c.forma_pago NOT IN ('RESERVA', 'POSTERGADO')
           {cond_usuario}
           {cond_fecha}
-        GROUP BY unidad, viaje, c.usuario_venta
-        ORDER BY unidad, viaje
+        GROUP BY b.flota, b.placa, s.origen, s.destino, s.fecha_salida, s.hora_salida, c.usuario_venta
+        ORDER BY b.flota, b.placa, s.fecha_salida, s.hora_salida
     """
     pasajes_bus = [dict(r) for r in conn.execute(sql_pasajes, params_base).fetchall()]
 
@@ -1729,11 +1728,11 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
     sql_enc = f"""
         SELECT
             COALESCE(b.flota || ' - ' || b.placa, 'ENCOMIENDA EN AGENCIA') AS unidad,
-            c.usuario_venta AS vendedor,
+            COALESCE(c.usuario_venta, 'SIN USUARIO') AS vendedor,
             COUNT(*) AS cantidad,
             COALESCE(SUM(CASE WHEN c.forma_pago = 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS efectivo,
             COALESCE(SUM(CASE WHEN c.forma_pago LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS contraentrega,
-            COALESCE(SUM(CASE WHEN c.forma_pago NOT IN ('EFECTIVO') AND c.forma_pago NOT LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS digital_otros,
+            COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' AND c.forma_pago NOT LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS digital_otros,
             COALESCE(SUM(c.importe), 0) AS total
         FROM comprobante c
         LEFT JOIN salida s ON c.id_salida = s.id
@@ -1741,8 +1740,8 @@ def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", 
         WHERE c.modalidad = 2
           {cond_usuario}
           {cond_fecha}
-        GROUP BY unidad, c.usuario_venta
-        ORDER BY unidad
+        GROUP BY b.flota, b.placa, c.usuario_venta
+        ORDER BY b.flota, b.placa
     """
     encomiendas = [dict(r) for r in conn.execute(sql_enc, params_base).fetchall()]
 
