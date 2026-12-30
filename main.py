@@ -344,6 +344,19 @@ def vender_pasaje(data: VentaPasaje):
     if existe:
         conn.close()
         raise HTTPException(status_code=400, detail=f"El asiento {data.asiento} ya está ocupado")
+    # Validar que no se venda por debajo de la tarifa configurada para esa subruta y piso
+    tarifa_row = conn.execute(
+        "SELECT precio_piso1, precio_piso2 FROM salida_tarifa WHERE id_salida = ? AND UPPER(TRIM(subruta)) = ?",
+        (data.id_salida, data.destino_final.strip().upper()),
+    ).fetchone()
+    if tarifa_row:
+        precio_min = float(tarifa_row["precio_piso1"] if data.piso == 1 else tarifa_row["precio_piso2"])
+        if precio_min > 0 and float(data.importe) < precio_min:
+            conn.close()
+            raise HTTPException(
+                status_code=400,
+                detail=f"El importe mínimo para {data.destino_final.upper()} (Piso {data.piso}) es S/ {precio_min:.2f}. Puede vender a más, pero no a menos.",
+            )
 
     of_row = conn.execute("SELECT serie_pasaje FROM oficina WHERE id = ?", (data.id_oficina,)).fetchone()
     serie_default = of_row["serie_pasaje"] if (of_row and of_row["serie_pasaje"]) else "B001"
@@ -1530,6 +1543,7 @@ class EditarPasajeDatos(BaseModel):
     destino_final: str
     forma_pago: str
     importe: float
+    usuario: str = ""
 
 class CambiarAsientoDatos(BaseModel):
     nuevo_asiento: int
@@ -1544,6 +1558,25 @@ class PostergarDatos(BaseModel):
 @app.put("/api/pasajes/{id_comp}/modificar")
 def modificar_pasaje(id_comp: int, data: EditarPasajeDatos):
     conn = get_db()
+    actual = conn.execute("SELECT importe FROM comprobante WHERE id = ?", (id_comp,)).fetchone()
+    if not actual:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Boleto no encontrado")
+
+    # Si cambió el importe, verificar que sea ADMINISTRADOR
+    if round(float(data.importe), 2) != round(float(actual["importe"] or 0), 2):
+        usr_limpio = data.usuario.split("(")[0].strip().upper()
+        row_usr = conn.execute(
+            "SELECT cargo FROM personal WHERE UPPER(TRIM(apellidos_nombres)) = ? AND activo = 1",
+            (usr_limpio,),
+        ).fetchone()
+        if not row_usr or str(row_usr["cargo"] or "").strip().upper() != "ADMINISTRADOR":
+            conn.close()
+            raise HTTPException(
+                status_code=403,
+                detail="Solo el ADMINISTRADOR puede modificar el precio de un pasaje ya vendido.",
+            )
+
     conn.execute(
         """UPDATE comprobante SET doc_cliente=?, nombre_cliente=?, edad=?,
            celular=?, destino_final=?, forma_pago=?, importe=? WHERE id=?""",
