@@ -2308,5 +2308,72 @@ async function cargarReporteVentasUsuario() {
   `;
 }
 </script>
+<script>
+(function activarControlPreciosYEdicion() {
+  // Intercepta fetch para inyectar 'usuario' al modificar boleto vendido
+  const fetchOriginal = window.fetch;
+  window.fetch = async function(url, options) {
+    if (typeof url === 'string' && url.includes('/api/pasajes/') && url.includes('/modificar') && options && options.body) {
+      try {
+        const bodyObj = JSON.parse(options.body);
+        const { nombre } = obtenerUsuarioActivo();
+        bodyObj.usuario = nombre;
+        options.body = JSON.stringify(bodyObj);
+      } catch (e) {}
+    }
+    const resp = await fetchOriginal.apply(this, arguments);
+    if (!resp.ok && typeof url === 'string' && (url.includes('/api/pasajes/vender') || url.includes('/modificar'))) {
+      const clon = resp.clone();
+      clon.json().then(err => {
+        if (err && err.detail) alert(err.detail);
+      }).catch(() => {});
+    }
+    return resp;
+  };
+
+  // Control visual en tiempo real sobre campos de Importe
+  setInterval(() => {
+    const { esAdmin } = obtenerUsuarioActivo();
+
+    // 1. Modal de Venta Nueva: detectar tarifa mínima desde el select de Destino ("S/ 80.00")
+    const selDestino = Array.from(document.querySelectorAll('select')).find(s =>
+      s.offsetParent !== null && s.options[s.selectedIndex]?.text.includes('S/')
+    );
+    if (selDestino) {
+      const modal = selDestino.closest('div[style*="position"]') || selDestino.parentElement?.parentElement;
+      const match = selDestino.options[selDestino.selectedIndex]?.text.match(/S\/\s*(\d+(\.\d+)?)/);
+      const minPrecio = match ? parseFloat(match[1]) : 0;
+      const inpImporte = modal ? Array.from(modal.querySelectorAll('input')).find(i =>
+        i.type === 'number' || (i.previousElementSibling && i.previousElementSibling.textContent.includes('Importe'))
+      ) : null;
+
+      if (inpImporte && minPrecio > 0) {
+        inpImporte.min = minPrecio;
+        inpImporte.title = `Precio mínimo permitido: S/ ${minPrecio.toFixed(2)} (puede ser mayor, nunca menor)`;
+        if (!inpImporte.dataset.validadoMin) {
+          inpImporte.dataset.validadoMin = '1';
+          inpImporte.addEventListener('change', () => {
+            const val = parseFloat(inpImporte.value || 0);
+            if (minPrecio > 0 && val < minPrecio) {
+              alert(`No puede vender por debajo de S/ ${minPrecio.toFixed(2)}. Puede cobrar más, pero no menos.`);
+              inpImporte.value = minPrecio.toFixed(2);
+            }
+          });
+        }
+      }
+    }
+
+    // 2. Modal de Boleto Ya Vendido: solo ADMINISTRADOR puede editar el importe post-venta
+    const inpDetImporte = document.getElementById('det-importe');
+    if (inpDetImporte) {
+      inpDetImporte.readOnly = !esAdmin;
+      inpDetImporte.style.backgroundColor = esAdmin ? '#fffbeb' : '#e2e8f0';
+      inpDetImporte.title = esAdmin
+        ? 'Modo Administrador: Puede modificar el importe incluso después de vendido'
+        : 'Solo el ADMINISTRADOR puede modificar el precio de un boleto vendido';
+    }
+  }, 600);
+})();
+</script>
 </body>
 </html>
