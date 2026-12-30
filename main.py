@@ -1209,7 +1209,7 @@ def detalle_salida(id_salida: int):
     horas = [dict(r) for r in conn.execute("""
         SELECT o.id AS id_oficina, o.ciudad, o.nombre, COALESCE(sho.hora_oficina, s.hora_salida) AS hora_oficina
         FROM oficina o
-        CROSS JOIN salida s ON s.id = ?
+        INNER JOIN salida s ON s.id = ?
         LEFT JOIN salida_hora_oficina sho ON sho.id_oficina = o.id AND sho.id_salida = s.id
         ORDER BY o.ciudad, o.nombre
     """, (id_salida,)).fetchall()]
