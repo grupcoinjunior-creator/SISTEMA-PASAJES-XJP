@@ -1680,93 +1680,96 @@ def entregar_encomienda_con_clave(id_comp: int, data: EntregarEncomiendaDatos):
 # --- REPORTE DE VENTAS POR USUARIO Y UNIDAD/BUS (PASAJES Y ENCOMIENDAS) ---
 @app.get("/api/reportes/ventas-usuario")
 def reporte_ventas_usuario(usuario_actual: str = "", filtro_vendedor: str = "", fecha: str = ""):
-    usr_limpio = usuario_actual.split("(")[0].strip().upper()
-    conn = get_db()
+    try:
+        usr_limpio = usuario_actual.split("(")[0].strip().upper()
+        conn = get_db()
 
-    row_usr = conn.execute(
-        "SELECT cargo FROM personal WHERE UPPER(TRIM(apellidos_nombres)) = ? AND activo = 1",
-        (usr_limpio,),
-    ).fetchone()
-    es_admin = bool(row_usr and str(row_usr["cargo"] or "").strip().upper() == "ADMINISTRADOR")
+        row_usr = conn.execute(
+            "SELECT cargo FROM personal WHERE apellidos_nombres = ? AND activo = 1",
+            (usr_limpio,),
+        ).fetchone()
+        es_admin = bool(row_usr and str(row_usr["cargo"] or "").strip().upper() == "ADMINISTRADOR")
 
-    vendedor_objetivo = filtro_vendedor.split("(")[0].strip().upper() if es_admin else usr_limpio
+        vendedor_objetivo = filtro_vendedor.split("(")[0].strip().upper() if es_admin else usr_limpio
 
-    params_base = []
-    cond_usuario = ""
-    if vendedor_objetivo:
-        cond_usuario = " AND UPPER(TRIM(c.usuario_venta)) = ?"
-        params_base.append(vendedor_objetivo)
+        params_base = []
+        cond_usuario = ""
+        if vendedor_objetivo:
+            cond_usuario = " AND c.usuario_venta = ?"
+            params_base.append(vendedor_objetivo)
 
-    cond_fecha = ""
-    if fecha.strip():
-        cond_fecha = " AND CAST(c.fecha_registro AS TEXT) LIKE ?"
-        params_base.append(f"{fecha.strip()}%")
+        cond_fecha = ""
+        if fecha.strip():
+            cond_fecha = " AND c.fecha_registro LIKE ?"
+            params_base.append(f"{fecha.strip()}%")
 
-    # 1. Pasajes agrupados por Bus/Unidad y Salida
-    sql_pasajes = f"""
-        SELECT
-            COALESCE(b.flota || ' - ' || b.placa, 'SIN UNIDAD') AS unidad,
-            COALESCE(s.origen || ' -> ' || s.destino || ' (' || s.fecha_salida || ' ' || s.hora_salida || ')', 'SIN SALIDA') AS viaje,
-            COALESCE(c.usuario_venta, 'SIN USUARIO') AS vendedor,
-            COUNT(*) AS cantidad,
-            COALESCE(SUM(CASE WHEN c.forma_pago = 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS efectivo,
-            COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS digital_otros,
-            COALESCE(SUM(c.importe), 0) AS total
-        FROM comprobante c
-        LEFT JOIN salida s ON c.id_salida = s.id
-        LEFT JOIN bus b ON s.id_bus = b.id
-        WHERE c.modalidad = 1
-          AND c.forma_pago NOT IN ('RESERVA', 'POSTERGADO')
-          {cond_usuario}
-          {cond_fecha}
-        GROUP BY b.flota, b.placa, s.origen, s.destino, s.fecha_salida, s.hora_salida, c.usuario_venta
-        ORDER BY b.flota, b.placa, s.fecha_salida, s.hora_salida
-    """
-    pasajes_bus = [dict(r) for r in conn.execute(sql_pasajes, params_base).fetchall()]
+        # 1. Pasajes agrupados por Bus/Unidad y Salida
+        sql_pasajes = f"""
+            SELECT
+                COALESCE(b.flota, 'SIN FLOTA') || ' - ' || COALESCE(b.placa, 'SIN PLACA') AS unidad,
+                COALESCE(s.origen, '') || ' -> ' || COALESCE(s.destino, '') || ' (' || COALESCE(s.fecha_salida, '') || ' ' || COALESCE(s.hora_salida, '') || ')' AS viaje,
+                COALESCE(c.usuario_venta, 'SIN USUARIO') AS vendedor,
+                COUNT(*) AS cantidad,
+                COALESCE(SUM(CASE WHEN c.forma_pago = 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS efectivo,
+                COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS digital_otros,
+                COALESCE(SUM(c.importe), 0) AS total
+            FROM comprobante c
+            LEFT JOIN salida s ON c.id_salida = s.id
+            LEFT JOIN bus b ON s.id_bus = b.id
+            WHERE c.modalidad = 1
+              AND c.forma_pago NOT IN ('RESERVA', 'POSTERGADO')
+              {cond_usuario}
+              {cond_fecha}
+            GROUP BY b.flota, b.placa, s.origen, s.destino, s.fecha_salida, s.hora_salida, c.usuario_venta
+            ORDER BY b.flota, b.placa, s.fecha_salida, s.hora_salida
+        """
+        pasajes_bus = [dict(r) for r in conn.execute(sql_pasajes, params_base).fetchall()]
 
-    # 2. Encomiendas agrupadas por Bus/Unidad y Vendedor
-    sql_enc = f"""
-        SELECT
-            COALESCE(b.flota || ' - ' || b.placa, 'ENCOMIENDA EN AGENCIA') AS unidad,
-            COALESCE(c.usuario_venta, 'SIN USUARIO') AS vendedor,
-            COUNT(*) AS cantidad,
-            COALESCE(SUM(CASE WHEN c.forma_pago = 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS efectivo,
-            COALESCE(SUM(CASE WHEN c.forma_pago LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS contraentrega,
-            COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' AND c.forma_pago NOT LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS digital_otros,
-            COALESCE(SUM(c.importe), 0) AS total
-        FROM comprobante c
-        LEFT JOIN salida s ON c.id_salida = s.id
-        LEFT JOIN bus b ON s.id_bus = b.id
-        WHERE c.modalidad = 2
-          {cond_usuario}
-          {cond_fecha}
-        GROUP BY b.flota, b.placa, c.usuario_venta
-        ORDER BY b.flota, b.placa
-    """
-    encomiendas = [dict(r) for r in conn.execute(sql_enc, params_base).fetchall()]
+        # 2. Encomiendas agrupadas por Bus/Unidad y Vendedor
+        sql_enc = f"""
+            SELECT
+                COALESCE(b.flota, 'ENCOMIENDA') || ' - ' || COALESCE(b.placa, 'AGENCIA') AS unidad,
+                COALESCE(c.usuario_venta, 'SIN USUARIO') AS vendedor,
+                COUNT(*) AS cantidad,
+                COALESCE(SUM(CASE WHEN c.forma_pago = 'EFECTIVO' THEN c.importe ELSE 0 END), 0) AS efectivo,
+                COALESCE(SUM(CASE WHEN c.forma_pago LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS contraentrega,
+                COALESCE(SUM(CASE WHEN c.forma_pago != 'EFECTIVO' AND c.forma_pago NOT LIKE 'CONTRAENTREGA%' THEN c.importe ELSE 0 END), 0) AS digital_otros,
+                COALESCE(SUM(c.importe), 0) AS total
+            FROM comprobante c
+            LEFT JOIN salida s ON c.id_salida = s.id
+            LEFT JOIN bus b ON s.id_bus = b.id
+            WHERE c.modalidad = 2
+              {cond_usuario}
+              {cond_fecha}
+            GROUP BY b.flota, b.placa, c.usuario_venta
+            ORDER BY b.flota, b.placa
+        """
+        encomiendas = [dict(r) for r in conn.execute(sql_enc, params_base).fetchall()]
 
-    vendedores = []
-    if es_admin:
-        vendedores = [
-            r["apellidos_nombres"]
-            for r in conn.execute(
-                "SELECT apellidos_nombres FROM personal WHERE cargo IN ('ADMINISTRADOR', 'VENTAS') AND activo = 1 ORDER BY apellidos_nombres"
-            ).fetchall()
-        ]
+        vendedores = []
+        if es_admin:
+            vendedores = [
+                r["apellidos_nombres"]
+                for r in conn.execute(
+                    "SELECT apellidos_nombres FROM personal WHERE cargo IN ('ADMINISTRADOR', 'VENTAS') AND activo = 1 ORDER BY apellidos_nombres"
+                ).fetchall()
+            ]
 
-    conn.close()
-    total_pasajes = round(sum(float(x["total"] or 0) for x in pasajes_bus), 2)
-    total_encomiendas = round(sum(float(x["total"] or 0) for x in encomiendas), 2)
+        conn.close()
+        total_pasajes = round(sum(float(x["total"] or 0) for x in pasajes_bus), 2)
+        total_encomiendas = round(sum(float(x["total"] or 0) for x in encomiendas), 2)
 
-    return {
-        "es_admin": es_admin,
-        "vendedor_mostrado": vendedor_objetivo or "TODOS LOS USUARIOS",
-        "vendedores": vendedores,
-        "pasajes_bus": pasajes_bus,
-        "encomiendas": encomiendas,
-        "totales": {
-            "pasajes": total_pasajes,
-            "encomiendas": total_encomiendas,
-            "general": round(total_pasajes + total_encomiendas, 2),
-        },
-    }
+        return {
+            "es_admin": es_admin,
+            "vendedor_mostrado": vendedor_objetivo or "TODOS LOS USUARIOS",
+            "vendedores": vendedores,
+            "pasajes_bus": pasajes_bus,
+            "encomiendas": encomiendas,
+            "totales": {
+                "pasajes": total_pasajes,
+                "encomiendas": total_encomiendas,
+                "general": round(total_pasajes + total_encomiendas, 2),
+            },
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error SQL: {str(e)}")
